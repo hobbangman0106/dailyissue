@@ -9,11 +9,30 @@ const https = require('https');
 const DATA_FILE = 'data.json';
 const JS_DATA_FILE = 'data.js';
 
-const PC_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+const PC_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
 const httpsAgent = new https.Agent({ rejectUnauthorized: false });
 
-// Categories including Economic Dashboard and YouTube
-const CATEGORIES = ['전체', '경제', '사회', '정치', '생활/건강', '세계', 'IT/과학', '연예', '스포츠', '칼럼', '유튜브'];
+// Categories including YouTube and Community Best
+const CATEGORIES = ['전체', '경제', '사회', '정치', '생활/건강', '세계', 'IT/과학', '연예', '스포츠', '칼럼', '유튜브', '커뮤니티'];
+
+// IssueLink-style 14 major Korean communities (3h adjusted popularity aggregation)
+const COMMUNITY_TASKS = [
+    { id: 'humoruniv', portal: '웃대', url: 'http://web.humoruniv.com/board/humor/list.html?table=pds', enc: 'utf-8' },
+    { id: 'ppomppu_hot', portal: '뽐뿌', url: 'https://www.ppomppu.co.kr/hot.php?category=2', enc: 'euc-kr' },
+    { id: 'todayhumor_best', portal: '오유', url: 'http://www.todayhumor.co.kr/board/list.php?table=bestofbest', enc: 'utf-8' },
+    { id: 'todayhumor_data', portal: '오유', url: 'http://www.todayhumor.co.kr/board/list.php?table=humordata', enc: 'utf-8' },
+    { id: 'ygosu', portal: '와고', url: 'https://ygosu.com/community/yeobgi', enc: 'utf-8' },
+    { id: 'bobae', portal: '보배', url: 'https://www.bobaedream.co.kr/list?code=best', enc: 'utf-8' },
+    { id: 'slr', portal: 'SLR', url: 'https://www.slrclub.com/bbs/zboard.php?id=best_article', enc: 'utf-8' },
+    { id: 'ruliweb', portal: '루리', url: 'https://bbs.ruliweb.com/best/humor_only', enc: 'utf-8' },
+    { id: 'mlbpark', portal: '엠팍', url: 'https://mlbpark.donga.com/mp/b.php?b=bullpen&m=list', enc: 'utf-8' },
+    { id: 'instiz', portal: '인티', url: 'https://www.instiz.net/pt', enc: 'utf-8' },
+    { id: 'etoland', portal: '이토', url: 'https://www.etoland.co.kr/b/etohumor07', enc: 'utf-8' },
+    { id: '82cook', portal: '82쿡', url: 'https://www.82cook.com/entiz/enti.php?bn=15', enc: 'utf-8' },
+    { id: 'clien', portal: '클량', url: 'https://www.clien.net/service/group/clien_all?&od=T33', enc: 'utf-8' },
+    { id: 'inven', portal: '인벤', url: 'https://www.inven.co.kr/board/webzine/2097?my=chu', enc: 'utf-8' },
+    { id: 'fmkorea', portal: '펨코', url: 'https://www.fmkorea.com/best', enc: 'utf-8' },
+];
 
 const TASKS = [
     // --- 정치 ---
@@ -886,6 +905,471 @@ async function fetchEconomicDashboard() {
     return dashboard;
 }
 
+function parseNumber(str) {
+    if (typeof str === 'number') return str;
+    if (!str) return 0;
+    const s = String(str).replace(/,/g, '').trim();
+    const kMatch = s.match(/([\d.]+)\s*[kK]/);
+    if (kMatch) return Math.round(parseFloat(kMatch[1]) * 1000);
+    const mMatch = s.match(/(\d+)/);
+    return mMatch ? parseInt(mMatch[1], 10) : 0;
+}
+
+function parseKoreanBoardDate(raw, now) {
+    if (!raw) return null;
+    const s = String(raw).replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+
+    // 1. Relative Korean time: e.g., "3 시간 전", "55분전", "12초전", "1일전"
+    const relMin = s.match(/(\d+)\s*분\s*전/);
+    if (relMin) return new Date(now.getTime() - parseInt(relMin[1], 10) * 60 * 1000).toISOString();
+    const relHr = s.match(/(\d+)\s*시간\s*전/);
+    if (relHr) return new Date(now.getTime() - parseInt(relHr[1], 10) * 60 * 60 * 1000).toISOString();
+    const relSec = s.match(/(\d+)\s*초\s*전/);
+    if (relSec) return new Date(now.getTime() - parseInt(relSec[1], 10) * 1000).toISOString();
+    const relDay = s.match(/(\d+)\s*일\s*전/);
+    if (relDay) return new Date(now.getTime() - parseInt(relDay[1], 10) * 24 * 60 * 60 * 1000).toISOString();
+
+    const pad = n => String(n).padStart(2, '0');
+    // Current KST calendar date (works identically on UTC GitHub Actions and KST local)
+    const kstNow = new Date(now.getTime() + 9 * 60 * 60 * 1000);
+    const curY = kstNow.getUTCFullYear();
+    const curM = kstNow.getUTCMonth() + 1;
+    const curD = kstNow.getUTCDate();
+
+    // 2. Full date+time: YYYY-MM-DD HH:mm(:ss) or YY/MM/DD HH:mm or YY.MM.DD HH:mm
+    const fullMatch = s.match(/(\d{2,4})[-./](\d{1,2})[-./](\d{1,2})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+    if (fullMatch) {
+        let y = parseInt(fullMatch[1], 10);
+        if (y < 100) y += 2000;
+        const iso = `${y}-${pad(fullMatch[2])}-${pad(fullMatch[3])}T${pad(fullMatch[4])}:${pad(fullMatch[5])}:${pad(fullMatch[6] || '00')}+09:00`;
+        const d = new Date(iso);
+        if (!isNaN(d.getTime())) return d.toISOString();
+    }
+
+    // 3. Time only: HH:mm(:ss) -> assume today KST (if > now + 10min, assume yesterday KST)
+    const timeMatch = s.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+    if (timeMatch) {
+        const iso = `${curY}-${pad(curM)}-${pad(curD)}T${pad(timeMatch[1])}:${pad(timeMatch[2])}:${pad(timeMatch[3] || '00')}+09:00`;
+        let d = new Date(iso);
+        if (!isNaN(d.getTime())) {
+            if (d.getTime() > now.getTime() + 10 * 60 * 1000) {
+                d = new Date(d.getTime() - 24 * 60 * 60 * 1000);
+            }
+            return d.toISOString();
+        }
+    }
+
+    // 4. Date only: YY.MM.DD or MM-DD or MM.DD
+    const ymdMatch = s.match(/^(\d{2,4})[-./](\d{1,2})[-./](\d{1,2})$/);
+    if (ymdMatch) {
+        let y = parseInt(ymdMatch[1], 10);
+        if (y < 100) y += 2000;
+        const d = new Date(`${y}-${pad(ymdMatch[2])}-${pad(ymdMatch[3])}T12:00:00+09:00`);
+        if (!isNaN(d.getTime())) return d.toISOString();
+    }
+
+    const mdMatch = s.match(/^(\d{1,2})[-./](\d{1,2})$/);
+    if (mdMatch) {
+        const d = new Date(`${curY}-${pad(mdMatch[1])}-${pad(mdMatch[2])}T12:00:00+09:00`);
+        if (!isNaN(d.getTime())) return d.toISOString();
+    }
+
+    return null;
+}
+
+function cleanCommunityTitle(str) {
+    return (str || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function parseCommunity(task, $, now) {
+    const posts = [];
+    const base = task.url;
+    const portal = task.portal;
+
+    const pushPost = (title, href, { hits = 0, votes = 0, comments = 0, dateRaw = '', isBestWidget = false, widgetRank = 0 } = {}) => {
+        const cleanTitle = cleanCommunityTitle(title);
+        if (!cleanTitle || cleanTitle.length < 2 || !href) return;
+        if (cleanTitle.includes('공지') && cleanTitle.startsWith('[')) return;
+        let fullLink = href.trim();
+        if (fullLink.startsWith('javascript:') || fullLink === '#') return;
+        try {
+            fullLink = new URL(fullLink, base).href;
+        } catch (e) {
+            return;
+        }
+        const dateIso = parseKoreanBoardDate(dateRaw, now);
+        posts.push({
+            Title: cleanTitle,
+            Link: fullLink,
+            Portal: portal,
+            Hits: hits || 0,
+            Votes: votes || 0,
+            Comments: comments || 0,
+            Date: dateIso,
+            IsBestWidget: isBestWidget,
+            WidgetRank: widgetRank
+        });
+    };
+
+    if (task.id === 'humoruniv') {
+        $('tr[id^="li_chk_pds"]').each((i, tr) => {
+            const a = $(tr).find('td.li_sbj a.li').first();
+            if (!a.length) return;
+            const titleEl = a.find('span[id^="title_chk_"]').first();
+            const title = titleEl.length ? titleEl.text() : a.clone().find('.list_comment_num').remove().end().text();
+            const comments = parseNumber(a.find('.list_comment_num').text());
+            const dateRaw = $(tr).find('td.li_date').text();
+            const hits = parseNumber($(tr).find('td.li_und').eq(0).text());
+            const votes = parseNumber($(tr).find('td.li_und').eq(1).text());
+            pushPost(title, a.attr('href'), { hits, votes, comments, dateRaw });
+        });
+    } else if (task.id === 'ppomppu_hot') {
+        $('tr.baseList').each((i, tr) => {
+            const a = $(tr).find('a.baseList-title').filter((_, el) => $(el).text().trim().length > 0).first();
+            if (!a.length) return;
+            const title = a.text();
+            const comments = parseNumber($(tr).find('.list_comment2, .baseList-c').first().text());
+            const dateTds = $(tr).find('td.board_date');
+            const dateRaw = dateTds.eq(0).text().trim();
+            const votes = parseNumber(dateTds.eq(1).text().split('-')[0]);
+            const hits = parseNumber(dateTds.eq(2).text());
+            pushPost(title, a.attr('href'), { hits, votes, comments, dateRaw });
+        });
+    } else if (task.id === 'todayhumor_best' || task.id === 'todayhumor_data') {
+        $('tr.view').each((i, tr) => {
+            const a = $(tr).find('td.subject a').first();
+            if (!a.length) return;
+            const comments = parseNumber($(tr).find('td.subject .list_memo_count_span').text());
+            const dateRaw = $(tr).find('td.date').text();
+            const hits = parseNumber($(tr).find('td.hits').text());
+            const votes = parseNumber($(tr).find('td.oknok').text());
+            pushPost(a.text(), a.attr('href'), { hits, votes, comments, dateRaw });
+        });
+    } else if (task.id === 'ygosu') {
+        $('tbody tr').each((i, tr) => {
+            const a = $(tr).find('td.tit a').first();
+            const href = a.attr('href') || '';
+            if (!href || href.includes('notice') || href.includes('/ad/') || !href.includes('yeobgi')) return;
+            const comments = parseNumber($(tr).find('td.tit .reply_cnt').text());
+            const hits = parseNumber($(tr).find('td.read').text());
+            const dateRaw = $(tr).find('td.date').text();
+            const votes = parseNumber($(tr).find('td.vote').text());
+            pushPost(a.text(), href, { hits, votes, comments, dateRaw });
+        });
+    } else if (task.id === 'bobae') {
+        $('tbody tr').each((i, tr) => {
+            if ($(tr).hasClass('notice')) return;
+            const a = $(tr).find('a.bsubject').first();
+            if (!a.length) return;
+            const comments = parseNumber($(tr).find('.totreply').text());
+            const dateRaw = $(tr).find('td.date').text();
+            const votes = parseNumber($(tr).find('td.recomm').text());
+            const hits = parseNumber($(tr).find('td.count').text());
+            pushPost(a.text(), a.attr('href'), { hits, votes, comments, dateRaw });
+        });
+    } else if (task.id === 'slr') {
+        $('tbody tr').each((i, tr) => {
+            const sbjTd = $(tr).find('td.sbj').first();
+            const a = sbjTd.find('a').first();
+            if (!a.length) return;
+            const href = a.attr('href') || '';
+            if (!href.includes('vx2.php') || $(tr).text().includes('공지')) return;
+            const cmtMatch = sbjTd.text().match(/\[(\d+)\]/);
+            const comments = cmtMatch ? parseInt(cmtMatch[1], 10) : 0;
+            const dateRaw = $(tr).find('td.list_date').text();
+            const votes = parseNumber($(tr).find('td.list_vote').text());
+            const hits = parseNumber($(tr).find('td.list_click').text());
+            pushPost(a.text(), href, { hits, votes, comments, dateRaw });
+        });
+    } else if (task.id === 'ruliweb') {
+        $('tr.table_body').not('.notice').not('.best_inside').each((i, tr) => {
+            const a = $(tr).find('td.subject a.subject_link').first();
+            if (!a.length) return;
+            const strong = a.find('strong.text_over').first();
+            const title = strong.length ? strong.text() : a.clone().find('.num_reply').remove().end().text();
+            const comments = parseNumber(a.find('.num_reply').text());
+            const hits = parseNumber($(tr).find('td.hit').text());
+            const votes = parseNumber($(tr).find('td.recomd').text());
+            const dateRaw = $(tr).find('td.time').clone().find('input').remove().end().text();
+            pushPost(title, a.attr('href'), { hits, votes, comments, dateRaw });
+        });
+    } else if (task.id === 'mlbpark') {
+        // 1. Bullpen built-in Best widgets (최다추천 / 최다조회 / 최다댓글)
+        let widgetIdx = 0;
+        $('.lists').each((i, listEl) => {
+            const firstHref = $(listEl).find('a').first().attr('href') || '';
+            if (!firstHref.includes('b=bullpen')) return;
+            $(listEl).find('.items').each((j, item) => {
+                const a = $(item).find('.title a').first();
+                if (!a.length) return;
+                const dateRaw = $(item).find('.date').text();
+                // Estimate relative engagement by best-list position (top = higher)
+                const syntheticHits = Math.max(500, 2000 - j * 130);
+                pushPost(a.text(), a.attr('href'), {
+                    hits: syntheticHits,
+                    dateRaw,
+                    isBestWidget: true,
+                    widgetRank: widgetIdx++
+                });
+            });
+        });
+        // 2. Also scan bullpen list rows with high view counts
+        $('table.tbl_type01 tbody tr').each((i, tr) => {
+            if ($(tr).find('td').first().text().includes('공지')) return;
+            const a = $(tr).find('.tit a.txt').first();
+            if (!a.length) return;
+            const hits = parseNumber($(tr).find('.viewV').text());
+            if (hits < 80) return;
+            const dateRaw = $(tr).find('span.date').text();
+            const comments = parseNumber($(tr).find('.replycnt').text());
+            pushPost(a.text(), a.attr('href'), { hits, comments, dateRaw });
+        });
+    } else if (task.id === 'instiz') {
+        $('td.listsubject').each((i, td) => {
+            const a = $(td).find('a').first();
+            const href = a.attr('href') || '';
+            if (!href.includes('/pt/') || href.includes('green=1')) return;
+            const sbj = a.find('.sbj').first();
+            if (!sbj.length) return;
+            const title = sbj.clone().find('.cmt2, .cmt3').remove().end().text();
+            const comments = parseNumber(a.find('.cmt2, .cmt3').first().text());
+            const metaText = a.find('.listno.regdate').text();
+            const timeMatch = metaText.match(/(\d{1,2}:\d{2}|\d{2}\.\d{2})/);
+            const hitMatch = metaText.match(/조회\s*([\d,]+)/);
+            const hits = hitMatch ? parseNumber(hitMatch[1]) : 0;
+            pushPost(title, href, { hits, comments, dateRaw: timeMatch ? timeMatch[1] : '' });
+        });
+    } else if (task.id === 'etoland') {
+        $('ul.divide-y li').each((i, li) => {
+            const a = $(li).find('a[href*="/view/"]').first();
+            const href = a.attr('href') || '';
+            if (!href || href.includes('/hotdeal/')) return;
+            const txt = a.text().trim();
+            if (!txt || txt.includes('필독') || txt.includes('공지')) return;
+            const comments = parseNumber($(li).find('.comment-xs').first().text());
+            const divs = $(li).children('div');
+            const dateRaw = divs.length >= 3 ? divs.eq(divs.length - 3).text().trim() : '';
+            const votes = divs.length >= 2 ? parseNumber(divs.eq(divs.length - 2).text()) : 0;
+            const hits = divs.length >= 1 ? parseNumber(divs.eq(divs.length - 1).text()) : 0;
+            pushPost(txt, href, { hits, votes, comments, dateRaw });
+        });
+    } else if (task.id === '82cook') {
+        // 1. Most-read widget (Top 10 인기글)
+        $('ul.most li a').each((i, a) => {
+            const href = $(a).attr('href') || '';
+            if (!href.includes('read.php')) return;
+            const syntheticHits = Math.max(1500, 4000 - i * 220);
+            pushPost($(a).text(), href, { hits: syntheticHits, isBestWidget: true, widgetRank: i });
+        });
+        // 2. Main board rows
+        $('tbody tr:not(.noticeList)').each((i, tr) => {
+            const a = $(tr).find('td.title a').first();
+            if (!a.length) return;
+            const comments = parseNumber($(tr).find('td.title em').first().text());
+            const regTd = $(tr).find('td.regdate').first();
+            const dateRaw = regTd.attr('title') || regTd.text();
+            const hits = parseNumber($(tr).find('td.numbers').last().text());
+            pushPost(a.text(), a.attr('href'), { hits, comments, dateRaw });
+        });
+    } else if (task.id === 'clien') {
+        $('.list_item.symph_row').not('.blocked').not('.notice').each((i, row) => {
+            const a = $(row).find('a.list_subject').first();
+            if (!a.length) return;
+            const titleEl = a.find('.subject_fixed').first();
+            const title = titleEl.length ? titleEl.text() : a.text();
+            const comments = parseNumber($(row).find('.rSymph05').first().text());
+            const votes = parseNumber($(row).find('.list_symph span').first().text());
+            const hits = parseNumber($(row).find('.list_hit .hit').first().text());
+            const dateRaw = $(row).find('.list_time .timestamp').first().text() || $(row).find('.list_time').first().text();
+            pushPost(title, a.attr('href'), { hits, votes, comments, dateRaw });
+        });
+    } else if (task.id === 'inven') {
+        $('tbody tr').not('.notice').each((i, tr) => {
+            const a = $(tr).find('a.subject-link').first();
+            if (!a.length) return;
+            const title = a.clone().find('.category').remove().end().text();
+            const comments = parseNumber($(tr).find('.con-comment').first().text());
+            const dateRaw = $(tr).find('td.date').first().text();
+            const hits = parseNumber($(tr).find('td.view').first().text());
+            const votes = parseNumber($(tr).find('td.reco').first().text());
+            pushPost(title, a.attr('href'), { hits, votes, comments, dateRaw });
+        });
+    } else if (task.id === 'fmkorea') {
+        $('.fm_best_widget li').each((i, li) => {
+            const a = $(li).find('h3.title a').first();
+            if (!a.length) return;
+            let href = a.attr('href') || '';
+            const srlMatch = href.match(/document_srl=(\d+)/);
+            if (srlMatch) href = `https://www.fmkorea.com/${srlMatch[1]}`;
+            const titleEl = a.find('.ellipsis-target').first();
+            const title = titleEl.length ? titleEl.text() : a.clone().find('.comment_count').remove().end().text();
+            const comments = parseNumber(a.find('.comment_count').first().text());
+            const votes = parseNumber($(li).find('.pc_voted_count .count').first().text());
+            const dateRaw = $(li).find('.regdate').first().text();
+            pushPost(title, href, { hits: 0, votes, comments, dateRaw });
+        });
+    }
+
+    return posts;
+}
+
+function rankCommunitiesIssueLinkAdj(rawPosts, now) {
+    // Replicates IssueLink's /community/listview/all/3/adj logic:
+    // 1. Group posts per community (Portal) and deduplicate
+    // 2. Prioritize posts within the 3-hour window (gentle fallback to 6h/12h/24h for quieter boards)
+    // 3. Normalize each post's engagement (Hits, or Votes for vote-based boards like fmkorea)
+    //    against that community's max metric so smaller and larger communities compete fairly:
+    //    AdjScore = (metric / maxMetric_site) * 100 * recencyWeight + tiny comment tie-breaker
+    const byPortal = {};
+    for (const p of rawPosts) {
+        if (!byPortal[p.Portal]) byPortal[p.Portal] = [];
+        const existing = byPortal[p.Portal].find(x => x.Link === p.Link || x.Title === p.Title);
+        if (!existing) {
+            byPortal[p.Portal].push(p);
+        } else if ((p.Hits || 0) > (existing.Hits || 0)) {
+            existing.Hits = p.Hits;
+            if (p.Comments > existing.Comments) existing.Comments = p.Comments;
+            if (p.Date && !existing.Date) existing.Date = p.Date;
+        }
+    }
+
+    const THREE_HOURS = 3 * 60 * 60 * 1000;
+    const SIX_HOURS = 6 * 60 * 60 * 1000;
+    const TWELVE_HOURS = 12 * 60 * 60 * 1000;
+    const TWENTY_FOUR_HOURS = 24 * 60 * 60 * 1000;
+
+    const rankedAll = [];
+
+    for (const [portal, list] of Object.entries(byPortal)) {
+        const enriched = list.map(p => {
+            const ageMs = p.Date ? Math.max(0, now.getTime() - new Date(p.Date).getTime()) : (p.IsBestWidget ? 90 * 60 * 1000 : 4 * 60 * 60 * 1000);
+            const metric = p.Hits > 0 ? p.Hits : (p.Votes > 0 ? p.Votes * 10 : Math.max(10, p.Comments * 20));
+            return { ...p, _ageMs: ageMs, _metric: metric };
+        });
+
+        // Select 3-hour window first; gently widen only if fewer than 4 posts in 3h
+        let candidates = enriched.filter(p => p._ageMs <= THREE_HOURS);
+        if (candidates.length < 4) {
+            candidates = enriched.filter(p => p._ageMs <= SIX_HOURS);
+        }
+        if (candidates.length < 4) {
+            candidates = enriched.filter(p => p._ageMs <= TWELVE_HOURS);
+        }
+        if (candidates.length < 4) {
+            candidates = enriched.filter(p => p._ageMs <= TWENTY_FOUR_HOURS);
+        }
+        if (candidates.length === 0) {
+            candidates = enriched;
+        }
+
+        // Sort within site by metric desc and keep top 12 per community
+        candidates.sort((a, b) => b._metric - a._metric || (b.Comments || 0) - (a.Comments || 0));
+        const topSitePosts = candidates.slice(0, 12);
+
+        const maxMetric = Math.max(...topSitePosts.map(p => p._metric), 1);
+
+        topSitePosts.forEach((p, idx) => {
+            // Exact IssueLink adj normalization: ratio to site max (0 ~ 100)
+            let recencyWeight = 1.0;
+            if (p._ageMs > TWELVE_HOURS) recencyWeight = 0.82;
+            else if (p._ageMs > SIX_HOURS) recencyWeight = 0.90;
+            else if (p._ageMs > THREE_HOURS) recencyWeight = 0.95;
+
+            const normalizedRatio = (p._metric / maxMetric) * 100;
+            const commentTie = Math.min(2.5, Math.log10((p.Comments || 0) + 1));
+            const adjScore = Math.round((normalizedRatio * recencyWeight + commentTie) * 10) / 10;
+
+            // Build clean metadata badge (SubCategory)
+            const metaParts = [];
+            if (p.Hits > 0 && !p.IsBestWidget) {
+                metaParts.push(`조회 ${p.Hits.toLocaleString()}`);
+            } else if (p.Votes > 0) {
+                metaParts.push(`추천 ${p.Votes.toLocaleString()}`);
+            }
+            if (p.Comments > 0) {
+                metaParts.push(`댓글 ${p.Comments.toLocaleString()}`);
+            }
+
+            rankedAll.push({
+                Title: p.Title,
+                Link: p.Link,
+                Portal: portal,
+                Category: '커뮤니티',
+                SubCategory: metaParts.length > 0 ? metaParts.join(' · ') : '베스트',
+                Hits: p.Hits || 0,
+                Votes: p.Votes || 0,
+                Comments: p.Comments || 0,
+                Date: p.Date || new Date(now.getTime() - idx * 10 * 60 * 1000).toISOString(),
+                Score: adjScore
+            });
+        });
+    }
+
+    // Sort globally by IssueLink-style adjusted popularity score descending
+    rankedAll.sort((a, b) => {
+        if ((b.Score || 0) !== (a.Score || 0)) return (b.Score || 0) - (a.Score || 0);
+        return new Date(b.Date || 0) - new Date(a.Date || 0);
+    });
+
+    return rankedAll;
+}
+
+async function scrapeCommunities(now) {
+    console.log('--- Scraping Community Best Posts (IssueLink 3h/adj logic) ---');
+    const rawPosts = [];
+
+    let cachedCommunityPosts = [];
+    if (fs.existsSync(DATA_FILE)) {
+        try {
+            const existingData = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+            if (Array.isArray(existingData['커뮤니티'])) {
+                cachedCommunityPosts = existingData['커뮤니티'];
+            }
+        } catch (e) {}
+    }
+
+    await Promise.all(COMMUNITY_TASKS.map(async (task) => {
+        try {
+            const res = await axios.get(task.url, {
+                headers: {
+                    'User-Agent': PC_UA,
+                    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+                    'Accept-Language': 'ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7'
+                },
+                responseType: 'arraybuffer',
+                httpsAgent,
+                timeout: 12000
+            });
+            const buf = Buffer.from(res.data);
+            const html = task.enc === 'euc-kr' ? iconv.decode(buf, 'euc-kr') : buf.toString('utf8');
+            const $ = cheerio.load(html);
+            const parsed = parseCommunity(task, $, now);
+            console.log(`  [커뮤니티] ${task.portal} (${task.id}): ${parsed.length} posts`);
+            if (parsed.length > 0) {
+                rawPosts.push(...parsed);
+            } else {
+                const cached = cachedCommunityPosts.filter(p => p.Portal === task.portal);
+                if (cached.length > 0) {
+                    console.log(`    -> Recovered ${cached.length} cached posts for ${task.portal}`);
+                    rawPosts.push(...cached);
+                }
+            }
+        } catch (err) {
+            console.error(`  [커뮤니티] Failed ${task.portal} (${task.id}): ${err.message}`);
+            const cached = cachedCommunityPosts.filter(p => p.Portal === task.portal);
+            if (cached.length > 0) {
+                console.log(`    -> Recovered ${cached.length} cached posts for ${task.portal}`);
+                rawPosts.push(...cached);
+            }
+        }
+    }));
+
+    const ranked = rankCommunitiesIssueLinkAdj(rawPosts, now);
+    console.log(`  [커뮤니티] Total ranked posts (3h/adj): ${ranked.length}`);
+    return ranked;
+}
+
 async function scrape() {
     const now = new Date();
     let results = {};
@@ -973,7 +1457,8 @@ async function scrape() {
                     const existingData = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
                     let fallbackPosts = [];
                     for (const catKey of Object.keys(existingData)) {
-                        const postsInCat = existingData[catKey] || [];
+                        const postsInCat = existingData[catKey];
+                        if (!Array.isArray(postsInCat)) continue;
                         let matched = [];
                         if (task.portal === 'YouTube') {
                             matched = postsInCat.filter(p => p.Portal === 'YouTube' && p.Title && p.Title.startsWith(`[${task.channelName}]`));
@@ -999,14 +1484,15 @@ async function scrape() {
         }
     }
 
-    // Deterministic 1-hour seed (e.g., 2026062219)
-    const timeSeed = now.getFullYear() * 1000000 + (now.getMonth() + 1) * 10000 + now.getDate() * 100 + now.getHours();
+    // Scrape and rank community best posts using IssueLink's 3h/adj logic
+    const communityList = await scrapeCommunities(now);
+    results['커뮤니티'] = communityList;
 
     const newsList = [];
     const youtubeList = [];
 
     for (const cat of CATEGORIES) {
-        if(cat === '전체') continue;
+        if (cat === '전체' || cat === '커뮤니티') continue;
         
         // Add Category and SubCategory tag to each post
         results[cat] = results[cat].map(p => {
@@ -1036,7 +1522,7 @@ async function scrape() {
 
     // Sort individual categories by Score descending
     for (const cat of CATEGORIES) {
-        if (cat === '전체' || cat === '유튜브') continue;
+        if (cat === '전체' || cat === '유튜브' || cat === '커뮤니티') continue;
         results[cat].sort((a, b) => {
             if ((b.Score || 0) !== (a.Score || 0)) return (b.Score || 0) - (a.Score || 0);
             return new Date(b.Date || 0) - new Date(a.Date || 0);
@@ -1055,15 +1541,25 @@ async function scrape() {
         return new Date(b.Date || 0) - new Date(a.Date || 0);
     });
 
-    // Interleave news and YouTube: 5 news articles followed by 1 YouTube video
+    // Interleave news, community best posts, and YouTube into '전체':
+    // Cycle: 3 news -> 1 community -> 2 news -> 1 community -> 1 YouTube
     const mixedAll = [];
     let newsIdx = 0;
+    let commIdx = 0;
     let ytIdx = 0;
-    const interval = 5;
 
-    while (newsIdx < newsList.length || ytIdx < youtubeList.length) {
-        for (let i = 0; i < interval && newsIdx < newsList.length; i++) {
+    while (newsIdx < newsList.length || commIdx < communityList.length || ytIdx < youtubeList.length) {
+        for (let i = 0; i < 3 && newsIdx < newsList.length; i++) {
             mixedAll.push(newsList[newsIdx++]);
+        }
+        if (commIdx < communityList.length) {
+            mixedAll.push(communityList[commIdx++]);
+        }
+        for (let i = 0; i < 2 && newsIdx < newsList.length; i++) {
+            mixedAll.push(newsList[newsIdx++]);
+        }
+        if (commIdx < communityList.length) {
+            mixedAll.push(communityList[commIdx++]);
         }
         if (ytIdx < youtubeList.length) {
             mixedAll.push(youtubeList[ytIdx++]);
