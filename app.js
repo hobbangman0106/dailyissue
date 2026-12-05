@@ -281,12 +281,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 const pickedAd = pool[Math.floor(Math.random() * pool.length)];
                 lastAdType = pickedAd;
 
-                const screenWidth = window.innerWidth;
-                const adWidth = screenWidth < 768 ? Math.min(screenWidth - 32, 680) : 680;
+                const listWidth = postsList ? postsList.clientWidth : 0;
+                const adWidth = listWidth > 0 ? listWidth : (window.innerWidth < 768 ? Math.max(window.innerWidth - 20, 300) : 860);
                 if (pickedAd === 'coupang') {
                     html += `
                     <div class="post-list-item ad-container coupang-ad-slot">
-                        <iframe src="https://ads-partners.coupang.com/widgets.html?id=992250&template=carousel&trackingCode=AF5661883&subId=&width=${adWidth}&height=140" width="${adWidth}" height="140" frameborder="0" scrolling="no" referrerpolicy="unsafe-url" browsingtopics style="display: block; margin: 0 auto; max-width: 100%; border: none;"></iframe>
+                        <div class="coupang-ad-frame">
+                            <iframe src="https://ads-partners.coupang.com/widgets.html?id=992250&template=carousel&trackingCode=AF5661883&subId=&width=${adWidth}&height=140" width="${adWidth}" height="140" frameborder="0" scrolling="no" referrerpolicy="unsafe-url" browsingtopics style="display: block; width: 100%; border: none;"></iframe>
+                        </div>
                     </div>
                     `;
                 } else if (pickedAd === 'tteoksangsa') {
