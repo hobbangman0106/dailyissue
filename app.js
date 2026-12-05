@@ -251,6 +251,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const visitedLinks = JSON.parse(localStorage.getItem('visited_news') || '[]');
+        const AD_TYPES = ['coupang', 'tteoksangsa', 'kyobo'];
+        let lastAdType = null;
         let html = '';
 
         displayPosts.forEach((post, index) => {
@@ -273,18 +275,21 @@ document.addEventListener('DOMContentLoaded', () => {
                 </a>
             `;
 
-            // Insert alternating banner every 20 posts (Coupang <-> 손문선 장효윤 떡상사 YouTube)
+            // Insert random banner every 20 posts (쿠팡 / 떡상사 유튜브 / 교보문고 기질육아)
             if ((index + 1) % 20 === 0) {
-                const adSlotIndex = Math.floor((index + 1) / 20) - 1;
+                const pool = lastAdType ? AD_TYPES.filter(t => t !== lastAdType) : AD_TYPES;
+                const pickedAd = pool[Math.floor(Math.random() * pool.length)];
+                lastAdType = pickedAd;
+
                 const screenWidth = window.innerWidth;
                 const adWidth = screenWidth < 768 ? Math.min(screenWidth - 32, 680) : 680;
-                if (adSlotIndex % 2 === 0) {
+                if (pickedAd === 'coupang') {
                     html += `
                     <div class="post-list-item ad-container coupang-ad-slot">
                         <iframe src="https://ads-partners.coupang.com/widgets.html?id=992250&template=carousel&trackingCode=AF5661883&subId=&width=${adWidth}&height=140" width="${adWidth}" height="140" frameborder="0" scrolling="no" referrerpolicy="unsafe-url" browsingtopics style="display: block; margin: 0 auto; max-width: 100%; border: none;"></iframe>
                     </div>
                     `;
-                } else {
+                } else if (pickedAd === 'tteoksangsa') {
                     html += `
                     <div class="post-list-item ad-container yt-promo-slot">
                         <a href="https://www.youtube.com/@tteoksangsa" target="_blank" rel="noopener noreferrer" class="yt-promo-banner" aria-label="손문선 장효윤 떡상사 유튜브 채널 바로가기">
@@ -299,6 +304,25 @@ document.addEventListener('DOMContentLoaded', () => {
                                 <div class="yt-promo-title">손문선 장효윤 떡상사</div>
                                 <div class="yt-promo-desc">당신의 통장도 함께 떡상! 본격 마케팅 커머스 대행사</div>
                                 <div class="yt-promo-cta">채널 보러가기 &rarr;</div>
+                            </div>
+                        </a>
+                    </div>
+                    `;
+                } else {
+                    html += `
+                    <div class="post-list-item ad-container book-promo-slot">
+                        <a href="https://product.kyobobook.co.kr/detail/S000221433606?LINK=NVB&NaPm=ct%3Dmxagle7c%7Cci%3Dd2f931814456ff502c110148306074192dfd070c%7Ctr%3Dboksl1%7Csn%3D5342564%7Chk%3Df462af6bf034a392bab26e2a1f773b62dac78d4a" target="_blank" rel="noopener noreferrer" class="book-promo-banner" aria-label="교보문고 기질 육아 도서 바로가기">
+                            <div class="book-promo-thumb">
+                                <img src="assets/kyobo-gijil-book.jpg" alt="기질 육아 - 차지민, 김남욱 지음" loading="lazy">
+                            </div>
+                            <div class="book-promo-info">
+                                <div class="book-promo-badges">
+                                    <span class="book-promo-kyobo-badge">교보문고</span>
+                                    <span class="book-promo-author">차지민·김남욱 지음 · 저녁달</span>
+                                </div>
+                                <div class="book-promo-title">기질 육아</div>
+                                <div class="book-promo-desc">아이의 타고난 바탕을 인정하고 강점을 키우는 부모의 기술</div>
+                                <div class="book-promo-cta">도서 보러가기 &rarr;</div>
                             </div>
                         </a>
                     </div>
