@@ -1,5 +1,32 @@
+if ('scrollRestoration' in history) {
+    history.scrollRestoration = 'manual';
+}
+
+function getNavigationType() {
+    try {
+        const navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+        if (navEntry && navEntry.type) return navEntry.type;
+    } catch (e) {}
+    return 'navigate';
+}
+
+function scrollToTopInstant() {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     if (window.lucide) window.lucide.createIcons();
+
+    const navType = getNavigationType();
+    if (navType !== 'back_forward') {
+        sessionStorage.removeItem('prev_scroll_y');
+        scrollToTopInstant();
+        window.addEventListener('load', () => {
+            scrollToTopInstant();
+        }, { once: true });
+    }
 
     // Main Navigation Tabs: 전체 ~ 유튜브 + 커뮤니티 (주식 분석 탭 제거)
     const CATEGORIES = ['전체', '경제', '사회', '정치', 'IT/과학', '세계', '생활/건강', '연예', '스포츠', '칼럼', '유튜브', '커뮤니티'];
@@ -120,10 +147,20 @@ document.addEventListener('DOMContentLoaded', () => {
                     sessionStorage.setItem('active_community_filter', '전체');
                 }
                 sessionStorage.setItem('active_category', currentCategory);
+                sessionStorage.removeItem('prev_scroll_y');
                 renderSubTabs();
                 renderPosts();
+                scrollToTopInstant();
             });
         });
+
+        const logoEl = document.querySelector('.logo');
+        if (logoEl) {
+            logoEl.style.cursor = 'pointer';
+            logoEl.addEventListener('click', () => {
+                scrollToTopInstant();
+            });
+        }
 
         const activeBtn = tabsNav.querySelector('.tab-btn.active');
         if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
@@ -172,7 +209,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 btn.classList.add('active');
                 currentCommunityFilter = btn.dataset.subcategory;
                 sessionStorage.setItem('active_community_filter', currentCommunityFilter);
+                sessionStorage.removeItem('prev_scroll_y');
                 renderPosts();
+                scrollToTopInstant();
             });
         });
     }
@@ -280,15 +319,17 @@ document.addEventListener('DOMContentLoaded', () => {
             window.lucide.createIcons();
         }
 
-        const savedScrollY = sessionStorage.getItem('prev_scroll_y');
-        if (savedScrollY !== null) {
-            setTimeout(() => {
-                window.scrollTo({
-                    top: parseInt(savedScrollY, 10),
-                    behavior: 'instant'
-                });
-                sessionStorage.removeItem('prev_scroll_y');
-            }, 50);
+        if (navType === 'back_forward') {
+            const savedScrollY = sessionStorage.getItem('prev_scroll_y');
+            if (savedScrollY !== null) {
+                setTimeout(() => {
+                    window.scrollTo({
+                        top: parseInt(savedScrollY, 10),
+                        behavior: 'instant'
+                    });
+                    sessionStorage.removeItem('prev_scroll_y');
+                }, 50);
+            }
         }
     }
 
