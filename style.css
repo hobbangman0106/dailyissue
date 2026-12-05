@@ -4529,10 +4529,9 @@ body {
 }
 
 
-/* Editorial Promo Banners & Coupang Ad Slot (Full-Width Flush Alignment & Soft Pastel Tones) */
+/* Native Editorial Ad Banners & Coupang Slot (Full-Width Flush, Clean Minimal Style) */
 .coupang-ad-slot,
-.yt-promo-slot,
-.book-promo-slot {
+.native-ad-slot {
     display: flex;
     flex-direction: row;
     justify-content: center;
@@ -4544,63 +4543,53 @@ body {
 
 .coupang-ad-frame {
     width: 100%;
-    border-radius: 14px;
+    border-radius: 10px;
     overflow: hidden;
-    background: #fafafa;
-    border: 1px solid #eeeeee;
+    background: #f8f9fa;
+    border: 1px solid #ebedf0;
 }
 
-.promo-arrow {
-    display: inline-block;
-    transition: transform 0.2s ease;
-    font-size: 0.85em;
-}
-
-/* 1. 손문선 장효윤 떡상사 YouTube Banner (Soft Blush-Peach Pastel) */
-.yt-promo-banner {
+.native-ad-card {
     display: flex;
     align-items: center;
     width: 100%;
-    height: 140px;
-    background: linear-gradient(120deg, #fff5f5 0%, #fef2f2 55%, #fff7ed 100%);
-    border-radius: 14px;
-    overflow: hidden;
-    text-decoration: none;
-    border: 1px solid #f7dada;
-    box-shadow: 0 2px 12px rgba(244, 63, 94, 0.05);
-    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
-    padding: 0 24px 0 18px;
-    gap: 20px;
-}
-
-.yt-promo-banner:hover {
-    transform: translateY(-2px);
-    border-color: #f3c4c4;
-    box-shadow: 0 8px 22px rgba(244, 63, 94, 0.1);
-}
-
-.yt-promo-banner:hover .yt-promo-cta {
-    background: #e11d48;
-    border-color: #e11d48;
-    color: #ffffff;
-}
-
-.yt-promo-banner:hover .promo-arrow {
-    transform: translate(2px, -2px);
-}
-
-.yt-promo-thumb {
-    position: relative;
-    flex: 0 0 198px;
-    width: 198px;
-    height: 110px;
+    min-height: 132px;
+    background: #f8f9fa;
+    border: 1px solid #ebedf0;
     border-radius: 10px;
-    overflow: hidden;
-    background: #1c1917;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
+    padding: 15px 20px;
+    gap: 20px;
+    text-decoration: none;
+    transition: background-color 0.18s ease, border-color 0.18s ease;
 }
 
-.yt-promo-thumb img {
+.native-ad-card:hover {
+    background: #f2f4f7;
+    border-color: #dcdfe4;
+}
+
+.native-ad-card:hover .native-ad-btn {
+    border-color: #b8bec8;
+    color: #111111;
+}
+
+.native-ad-thumb {
+    flex-shrink: 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.native-ad-thumb-wide {
+    width: 184px;
+    height: 102px;
+    border-radius: 6px;
+    background: #1a1a1a;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.native-ad-thumb-wide img {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -4608,283 +4597,153 @@ body {
     display: block;
 }
 
-.yt-promo-info {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 4px;
+.native-ad-thumb-book {
+    width: 72px;
+    height: 104px;
+    border-radius: 4px;
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
 }
 
-.yt-promo-kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: #9f6b6b;
-    letter-spacing: 0.3px;
-    white-space: nowrap;
-}
-
-.yt-promo-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #f43f5e;
-    flex-shrink: 0;
-}
-
-.yt-promo-title {
-    font-size: 1.16rem;
-    font-weight: 800;
-    color: #1f2937;
-    letter-spacing: -0.45px;
-    line-height: 1.25;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.yt-promo-desc {
-    font-size: 0.82rem;
-    font-weight: 400;
-    color: #6b7280;
-    line-height: 1.35;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.yt-promo-action {
-    flex-shrink: 0;
-    margin-left: auto;
-}
-
-.yt-promo-cta {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: #be123c;
-    background: #ffe4e6;
-    border: 1px solid #fecdd3;
-    padding: 9px 17px;
-    border-radius: 999px;
-    white-space: nowrap;
-    transition: all 0.2s ease;
-}
-
-/* 2. 교보문고 기질 육아 Banner (Soft Sage-Cream Pastel) */
-.book-promo-banner {
-    position: relative;
-    display: flex;
-    align-items: center;
+.native-ad-thumb-book img {
     width: 100%;
-    height: 140px;
-    background: linear-gradient(120deg, #f6faf4 0%, #f3f8ef 55%, #fefce8 100%);
-    border-radius: 14px;
-    overflow: hidden;
-    text-decoration: none;
-    border: 1px solid #e2ebd9;
-    box-shadow: 0 2px 12px rgba(22, 163, 74, 0.05);
-    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
-    padding: 0 24px 0 22px;
-    gap: 22px;
-}
-
-.book-promo-banner:hover {
-    transform: translateY(-2px);
-    border-color: #cfe0c2;
-    box-shadow: 0 8px 22px rgba(22, 163, 74, 0.1);
-}
-
-.book-promo-banner:hover .book-promo-cta {
-    background: #15803d;
-    border-color: #15803d;
-    color: #ffffff;
-}
-
-.book-promo-banner:hover .promo-arrow {
-    transform: translate(2px, -2px);
-}
-
-.book-promo-thumb {
-    flex: 0 0 auto;
-    height: 110px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.book-promo-thumb img {
     height: 100%;
-    width: auto;
-    border-radius: 5px;
-    border: 1px solid rgba(0, 0, 0, 0.06);
-    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
+    object-fit: cover;
     display: block;
-    object-fit: contain;
 }
 
-.book-promo-info {
+.native-ad-body {
     flex: 1;
     min-width: 0;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 4px;
+    gap: 5px;
 }
 
-.book-promo-kicker {
-    display: inline-flex;
+.native-ad-meta {
+    display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 6px;
+}
+
+.native-ad-tag {
+    display: inline-block;
     font-size: 0.72rem;
-    font-weight: 600;
-    color: #6b7f68;
-    letter-spacing: 0.1px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-weight: 700;
+    color: #4b5563;
+    background: #e9ecef;
+    padding: 1px 7px;
+    border-radius: 4px;
+    line-height: 1.5;
 }
 
-.book-promo-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #16a34a;
-    flex-shrink: 0;
+.native-ad-submeta {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #868e96;
 }
 
-.book-promo-title {
-    font-size: 1.18rem;
-    font-weight: 800;
-    color: #1f2937;
-    letter-spacing: -0.45px;
-    line-height: 1.25;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.book-promo-desc {
-    font-size: 0.82rem;
-    font-weight: 400;
-    color: #6b7280;
+.native-ad-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #111111;
+    letter-spacing: -0.4px;
     line-height: 1.35;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    word-break: keep-all;
 }
 
-.book-promo-action {
+.native-ad-desc {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: #666666;
+    line-height: 1.45;
+    word-break: keep-all;
+}
+
+.native-ad-action {
     flex-shrink: 0;
     margin-left: auto;
 }
 
-.book-promo-cta {
+.native-ad-btn {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    font-size: 0.78rem;
+    justify-content: center;
+    font-size: 0.8rem;
     font-weight: 600;
-    color: #166534;
-    background: #dcfce7;
-    border: 1px solid #bbf7d0;
-    padding: 9px 17px;
-    border-radius: 999px;
+    color: #495057;
+    background: #ffffff;
+    border: 1px solid #dee2e6;
+    padding: 7px 14px;
+    border-radius: 6px;
     white-space: nowrap;
-    transition: all 0.2s ease;
+    transition: all 0.18s ease;
 }
 
 @media (max-width: 768px) {
     .coupang-ad-slot,
-    .yt-promo-slot,
-    .book-promo-slot {
+    .native-ad-slot {
         padding: 12px 0;
     }
 
     .coupang-ad-frame {
-        border-radius: 10px;
-    }
-
-    .yt-promo-banner {
-        height: 106px;
-        border-radius: 12px;
-        padding: 0 12px 0 10px;
-        gap: 10px;
-    }
-
-    .yt-promo-thumb {
-        flex: 0 0 138px;
-        width: 138px;
-        height: 82px;
         border-radius: 8px;
     }
 
-    .yt-promo-info {
+    .native-ad-card {
+        min-height: auto;
+        height: auto;
+        padding: 13px 14px;
+        gap: 13px;
+        border-radius: 8px;
+        align-items: center;
+    }
+
+    .native-ad-thumb-wide {
+        width: 112px;
+        height: 64px;
+        border-radius: 5px;
+    }
+
+    .native-ad-thumb-book {
+        width: 56px;
+        height: 80px;
+        border-radius: 3px;
+    }
+
+    .native-ad-body {
         gap: 3px;
     }
 
-    .yt-promo-kicker {
-        font-size: 0.62rem;
-    }
-
-    .yt-promo-title {
-        font-size: 0.9rem;
-    }
-
-    .yt-promo-desc {
-        display: none;
-    }
-
-    .yt-promo-cta {
-        font-size: 0.7rem;
-        padding: 6px 11px;
-    }
-
-    .book-promo-banner {
-        height: 106px;
-        border-radius: 12px;
-        padding: 0 12px 0 12px;
-        gap: 12px;
-    }
-
-    .book-promo-thumb {
-        height: 82px;
-    }
-
-    .book-promo-kicker {
+    .native-ad-tag {
         font-size: 0.64rem;
+        padding: 1px 5px;
     }
 
-    .book-promo-title {
-        font-size: 0.96rem;
-    }
-
-    .book-promo-desc {
-        font-size: 0.72rem;
-    }
-
-    .book-promo-cta {
-        font-size: 0.7rem;
-        padding: 6px 11px;
-    }
-}
-
-@media (max-width: 420px) {
-    .yt-promo-thumb {
-        flex: 0 0 116px;
-        width: 116px;
-        height: 74px;
-    }
-
-    .yt-promo-cta,
-    .book-promo-cta {
-        padding: 5px 9px;
+    .native-ad-submeta {
         font-size: 0.68rem;
+    }
+
+    .native-ad-title {
+        font-size: 0.94rem;
+        line-height: 1.35;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+    }
+
+    .native-ad-desc {
+        font-size: 0.76rem;
+        line-height: 1.4;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+    }
+
+    .native-ad-action {
+        display: none;
     }
 }

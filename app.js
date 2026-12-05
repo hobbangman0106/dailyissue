@@ -293,42 +293,42 @@ document.addEventListener('DOMContentLoaded', () => {
                     `;
                 } else if (pickedAd === 'tteoksangsa') {
                     html += `
-                    <div class="post-list-item ad-container yt-promo-slot">
-                        <a href="https://www.youtube.com/@tteoksangsa" target="_blank" rel="noopener noreferrer" class="yt-promo-banner" aria-label="손문선 장효윤 떡상사 유튜브 채널 바로가기">
-                            <div class="yt-promo-thumb">
+                    <div class="post-list-item ad-container native-ad-slot">
+                        <a href="https://www.youtube.com/@tteoksangsa" target="_blank" rel="noopener noreferrer" class="native-ad-card" aria-label="손문선 장효윤 떡상사 유튜브 채널 바로가기">
+                            <div class="native-ad-thumb native-ad-thumb-wide">
                                 <img src="assets/tteoksangsa-banner.jpg" alt="손문선 장효윤 떡상사" loading="lazy">
                             </div>
-                            <div class="yt-promo-info">
-                                <div class="yt-promo-kicker">
-                                    <span class="yt-promo-dot"></span>
-                                    <span>YOUTUBE · 매주 목 18:00</span>
+                            <div class="native-ad-body">
+                                <div class="native-ad-meta">
+                                    <span class="native-ad-tag">YouTube</span>
+                                    <span class="native-ad-submeta">매주 목 18:00</span>
                                 </div>
-                                <div class="yt-promo-title">손문선 장효윤 떡상사</div>
-                                <div class="yt-promo-desc">본격 마케팅 커머스 대행사</div>
+                                <div class="native-ad-title">손문선 장효윤 떡상사</div>
+                                <div class="native-ad-desc">당신의 통장도 함께 떡상! 본격 마케팅 커머스 대행사</div>
                             </div>
-                            <div class="yt-promo-action">
-                                <span class="yt-promo-cta">채널 보기 <span class="promo-arrow">↗</span></span>
+                            <div class="native-ad-action">
+                                <span class="native-ad-btn">바로가기 ›</span>
                             </div>
                         </a>
                     </div>
                     `;
                 } else {
                     html += `
-                    <div class="post-list-item ad-container book-promo-slot">
-                        <a href="https://product.kyobobook.co.kr/detail/S000221433606?LINK=NVB&NaPm=ct%3Dmxagle7c%7Cci%3Dd2f931814456ff502c110148306074192dfd070c%7Ctr%3Dboksl1%7Csn%3D5342564%7Chk%3Df462af6bf034a392bab26e2a1f773b62dac78d4a" target="_blank" rel="noopener noreferrer" class="book-promo-banner" aria-label="교보문고 기질 육아 도서 바로가기">
-                            <div class="book-promo-thumb">
+                    <div class="post-list-item ad-container native-ad-slot">
+                        <a href="https://product.kyobobook.co.kr/detail/S000221433606?LINK=NVB&NaPm=ct%3Dmxagle7c%7Cci%3Dd2f931814456ff502c110148306074192dfd070c%7Ctr%3Dboksl1%7Csn%3D5342564%7Chk%3Df462af6bf034a392bab26e2a1f773b62dac78d4a" target="_blank" rel="noopener noreferrer" class="native-ad-card" aria-label="교보문고 기질 육아 도서 바로가기">
+                            <div class="native-ad-thumb native-ad-thumb-book">
                                 <img src="assets/kyobo-gijil-book.jpg" alt="기질 육아 - 차지민, 김남욱 지음" loading="lazy">
                             </div>
-                            <div class="book-promo-info">
-                                <div class="book-promo-kicker">
-                                    <span class="book-promo-dot"></span>
-                                    <span>교보문고 · 차지민·김남욱 지음</span>
+                            <div class="native-ad-body">
+                                <div class="native-ad-meta">
+                                    <span class="native-ad-tag">교보문고</span>
+                                    <span class="native-ad-submeta">차지민·김남욱 · 저녁달</span>
                                 </div>
-                                <div class="book-promo-title">기질 육아</div>
-                                <div class="book-promo-desc">아이의 타고난 바탕을 인정하고 강점을 키우는 부모의 기술</div>
+                                <div class="native-ad-title">기질 육아</div>
+                                <div class="native-ad-desc">아이의 타고난 바탕을 인정하고 강점을 키우는 부모의 기술</div>
                             </div>
-                            <div class="book-promo-action">
-                                <span class="book-promo-cta">도서 보기 <span class="promo-arrow">↗</span></span>
+                            <div class="native-ad-action">
+                                <span class="native-ad-btn">바로가기 ›</span>
                             </div>
                         </a>
                     </div>
