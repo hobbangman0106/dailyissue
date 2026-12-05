@@ -297,13 +297,15 @@ document.addEventListener('DOMContentLoaded', () => {
                                 <img src="assets/tteoksangsa-banner.jpg" alt="손문선 장효윤 떡상사" loading="lazy">
                             </div>
                             <div class="yt-promo-info">
-                                <div class="yt-promo-badges">
-                                    <span class="yt-promo-yt-badge">▶ YouTube</span>
-                                    <span class="yt-promo-schedule">매주 목요일 18:00</span>
+                                <div class="yt-promo-kicker">
+                                    <span class="yt-promo-dot"></span>
+                                    <span>YOUTUBE · 매주 목 18:00</span>
                                 </div>
                                 <div class="yt-promo-title">손문선 장효윤 떡상사</div>
-                                <div class="yt-promo-desc">당신의 통장도 함께 떡상! 본격 마케팅 커머스 대행사</div>
-                                <div class="yt-promo-cta">채널 보러가기 &rarr;</div>
+                                <div class="yt-promo-desc">본격 마케팅 커머스 대행사</div>
+                            </div>
+                            <div class="yt-promo-action">
+                                <span class="yt-promo-cta">채널 보기 <span class="promo-arrow">↗</span></span>
                             </div>
                         </a>
                     </div>
@@ -316,13 +318,15 @@ document.addEventListener('DOMContentLoaded', () => {
                                 <img src="assets/kyobo-gijil-book.jpg" alt="기질 육아 - 차지민, 김남욱 지음" loading="lazy">
                             </div>
                             <div class="book-promo-info">
-                                <div class="book-promo-badges">
-                                    <span class="book-promo-kyobo-badge">교보문고</span>
-                                    <span class="book-promo-author">차지민·김남욱 지음 · 저녁달</span>
+                                <div class="book-promo-kicker">
+                                    <span class="book-promo-dot"></span>
+                                    <span>교보문고 · 차지민·김남욱 지음</span>
                                 </div>
                                 <div class="book-promo-title">기질 육아</div>
                                 <div class="book-promo-desc">아이의 타고난 바탕을 인정하고 강점을 키우는 부모의 기술</div>
-                                <div class="book-promo-cta">도서 보러가기 &rarr;</div>
+                            </div>
+                            <div class="book-promo-action">
+                                <span class="book-promo-cta">도서 보기 <span class="promo-arrow">↗</span></span>
                             </div>
                         </a>
                     </div>

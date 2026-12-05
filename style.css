@@ -4529,7 +4529,7 @@ body {
 }
 
 
-/* YouTube Promo Banner, Book Promo Banner & Coupang Ad Slot (Centered: 680x140) */
+/* Editorial Promo Banners & Coupang Ad Slot (Balanced 3-Zone 680x140 Layout) */
 .coupang-ad-slot,
 .yt-promo-slot,
 .book-promo-slot {
@@ -4537,38 +4537,56 @@ body {
     flex-direction: row;
     justify-content: center;
     align-items: center;
-    padding: 18px 0;
+    padding: 20px 0;
     width: 100%;
     overflow: hidden;
 }
 
+.promo-arrow {
+    display: inline-block;
+    transition: transform 0.2s ease;
+    font-size: 0.85em;
+}
+
+/* 1. 손문선 장효윤 떡상사 YouTube Banner (Sleek Obsidian Editorial) */
 .yt-promo-banner {
     display: flex;
-    align-items: stretch;
+    align-items: center;
     width: 100%;
     max-width: 680px;
     height: 140px;
-    background: linear-gradient(115deg, #241d18 0%, #1a1512 58%, #2e1512 100%);
-    border-radius: 12px;
+    background: #111318;
+    border-radius: 16px;
     overflow: hidden;
     text-decoration: none;
-    border: 1px solid rgba(249, 115, 22, 0.3);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.14);
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+    padding-right: 24px;
 }
 
 .yt-promo-banner:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
+}
+
+.yt-promo-banner:hover .yt-promo-cta {
+    background: #ff0000;
+    border-color: #ff0000;
+    color: #ffffff;
+}
+
+.yt-promo-banner:hover .promo-arrow {
+    transform: translate(2px, -2px);
 }
 
 .yt-promo-thumb {
     position: relative;
-    flex: 0 0 252px;
-    width: 252px;
+    flex: 0 0 248px;
+    width: 248px;
     height: 100%;
     overflow: hidden;
-    background: #14100d;
+    background: #0d0f13;
 }
 
 .yt-promo-thumb img {
@@ -4583,7 +4601,7 @@ body {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(to right, transparent 78%, #211a16 100%);
+    background: linear-gradient(to right, rgba(17, 19, 24, 0) 56%, rgba(17, 19, 24, 0.78) 86%, #111318 100%);
     pointer-events: none;
 }
 
@@ -4594,40 +4612,34 @@ body {
     flex-direction: column;
     justify-content: center;
     gap: 5px;
-    padding: 12px 18px;
-    color: #ffffff;
+    padding: 0 18px 0 12px;
 }
 
-.yt-promo-badges {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.yt-promo-yt-badge {
+.yt-promo-kicker {
     display: inline-flex;
     align-items: center;
-    background: #ff0000;
-    color: #ffffff;
+    gap: 6px;
     font-size: 0.7rem;
-    font-weight: 700;
-    padding: 2px 7px;
-    border-radius: 4px;
-    letter-spacing: 0.2px;
-}
-
-.yt-promo-schedule {
-    font-size: 0.72rem;
     font-weight: 600;
-    color: #fbbf24;
+    color: #a1a1aa;
+    letter-spacing: 0.4px;
     white-space: nowrap;
 }
 
+.yt-promo-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ff2e2e;
+    box-shadow: 0 0 8px rgba(255, 46, 46, 0.75);
+    flex-shrink: 0;
+}
+
 .yt-promo-title {
-    font-size: 1.1rem;
+    font-size: 1.14rem;
     font-weight: 800;
-    color: #ffffff;
-    letter-spacing: -0.4px;
+    color: #fafafa;
+    letter-spacing: -0.45px;
     line-height: 1.25;
     white-space: nowrap;
     overflow: hidden;
@@ -4636,100 +4648,86 @@ body {
 
 .yt-promo-desc {
     font-size: 0.8rem;
-    color: rgba(255, 255, 255, 0.8);
-    line-height: 1.3;
+    font-weight: 400;
+    color: #a1a1aa;
+    line-height: 1.35;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
+.yt-promo-action {
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
 .yt-promo-cta {
     display: inline-flex;
     align-items: center;
-    align-self: flex-start;
-    margin-top: 2px;
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: #ffffff;
-    background: linear-gradient(90deg, #ef4444, #f97316);
-    padding: 4px 12px;
+    gap: 5px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #f4f4f5;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 9px 16px;
     border-radius: 999px;
+    white-space: nowrap;
+    transition: all 0.2s ease;
 }
 
-@media (max-width: 768px) {
-    .coupang-ad-slot,
-    .yt-promo-slot {
-        padding: 12px 0;
-    }
-
-    .yt-promo-banner {
-        height: 112px;
-        border-radius: 10px;
-    }
-
-    .yt-promo-thumb {
-        flex: 0 0 185px;
-        width: 185px;
-    }
-
-    .yt-promo-info {
-        padding: 8px 12px;
-        gap: 4px;
-    }
-
-    .yt-promo-schedule,
-    .yt-promo-desc {
-        display: none;
-    }
-
-    .yt-promo-title {
-        font-size: 0.92rem;
-    }
-
-    .yt-promo-cta {
-        font-size: 0.7rem;
-        padding: 3px 10px;
-    }
-}
-
-@media (max-width: 400px) {
-    .yt-promo-thumb {
-        flex: 0 0 156px;
-        width: 156px;
-    }
-
-    .yt-promo-title {
-        font-size: 0.85rem;
-    }
-}
-
-
-/* Kyobo Book Promo Banner (기질 육아: 680x140, matching Coupang & YouTube slots) */
+/* 2. 교보문고 기질 육아 Banner (Clean Ivory Editorial) */
 .book-promo-banner {
+    position: relative;
     display: flex;
     align-items: center;
     width: 100%;
     max-width: 680px;
     height: 140px;
-    background: linear-gradient(115deg, #fffdf0 0%, #fef3b7 58%, #fde68a 100%);
-    border-radius: 12px;
+    background: linear-gradient(135deg, #faf8f4 0%, #f5f2ea 100%);
+    border-radius: 16px;
     overflow: hidden;
     text-decoration: none;
-    border: 1px solid rgba(122, 62, 42, 0.22);
-    box-shadow: 0 4px 14px rgba(122, 62, 42, 0.1);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-    padding: 0 18px 0 22px;
-    gap: 18px;
+    border: 1px solid #e7e2d8;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    padding: 0 26px;
+    gap: 22px;
+}
+
+.book-promo-banner::before {
+    content: '';
+    position: absolute;
+    left: -20px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 170px;
+    height: 170px;
+    background: radial-gradient(circle, rgba(250, 204, 21, 0.22) 0%, rgba(250, 204, 21, 0) 70%);
+    pointer-events: none;
 }
 
 .book-promo-banner:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 22px rgba(122, 62, 42, 0.18);
+    border-color: #d6cfc2;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.09);
+}
+
+.book-promo-banner:hover .book-promo-cta {
+    background: #000000;
+}
+
+.book-promo-banner:hover .promo-arrow {
+    transform: translate(2px, -2px);
 }
 
 .book-promo-thumb {
+    position: relative;
+    z-index: 1;
     flex: 0 0 auto;
-    height: 116px;
+    height: 108px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -4738,13 +4736,16 @@ body {
 .book-promo-thumb img {
     height: 100%;
     width: auto;
-    border-radius: 4px;
-    box-shadow: 0 5px 14px rgba(92, 45, 29, 0.28);
+    border-radius: 5px;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    box-shadow: 0 8px 20px rgba(28, 25, 23, 0.14), 0 2px 6px rgba(28, 25, 23, 0.08);
     display: block;
     object-fit: contain;
 }
 
 .book-promo-info {
+    position: relative;
+    z-index: 1;
     flex: 1;
     min-width: 0;
     display: flex;
@@ -4753,39 +4754,32 @@ body {
     gap: 4px;
 }
 
-.book-promo-badges {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.book-promo-kyobo-badge {
+.book-promo-kicker {
     display: inline-flex;
     align-items: center;
-    background: #15803d;
-    color: #ffffff;
-    font-size: 0.7rem;
-    font-weight: 700;
-    padding: 2px 8px;
-    border-radius: 4px;
-    letter-spacing: 0.2px;
-    flex-shrink: 0;
-}
-
-.book-promo-author {
-    font-size: 0.74rem;
+    gap: 6px;
+    font-size: 0.72rem;
     font-weight: 600;
-    color: #7a3e2a;
+    color: #78716c;
+    letter-spacing: 0.1px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
+.book-promo-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #16a34a;
+    flex-shrink: 0;
+}
+
 .book-promo-title {
-    font-size: 1.16rem;
+    font-size: 1.2rem;
     font-weight: 800;
-    color: #4a2114;
-    letter-spacing: -0.4px;
+    color: #1c1917;
+    letter-spacing: -0.5px;
     line-height: 1.25;
     white-space: nowrap;
     overflow: hidden;
@@ -4793,50 +4787,89 @@ body {
 }
 
 .book-promo-desc {
-    font-size: 0.8rem;
-    font-weight: 500;
-    color: #6b3b29;
-    line-height: 1.3;
+    font-size: 0.81rem;
+    font-weight: 400;
+    color: #57534e;
+    line-height: 1.35;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
+.book-promo-action {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
 .book-promo-cta {
     display: inline-flex;
     align-items: center;
-    align-self: flex-start;
-    margin-top: 2px;
-    font-size: 0.75rem;
-    font-weight: 700;
+    gap: 5px;
+    font-size: 0.78rem;
+    font-weight: 600;
     color: #ffffff;
-    background: #7a3e2a;
-    padding: 4px 12px;
+    background: #1c1917;
+    padding: 9px 17px;
     border-radius: 999px;
+    white-space: nowrap;
+    transition: background 0.2s ease;
 }
 
 @media (max-width: 768px) {
+    .coupang-ad-slot,
+    .yt-promo-slot,
     .book-promo-slot {
         padding: 12px 0;
     }
 
+    .yt-promo-banner {
+        height: 108px;
+        border-radius: 13px;
+        padding-right: 12px;
+    }
+
+    .yt-promo-thumb {
+        flex: 0 0 154px;
+        width: 154px;
+    }
+
+    .yt-promo-info {
+        padding: 0 8px 0 6px;
+        gap: 3px;
+    }
+
+    .yt-promo-kicker {
+        font-size: 0.62rem;
+    }
+
+    .yt-promo-title {
+        font-size: 0.9rem;
+    }
+
+    .yt-promo-desc {
+        display: none;
+    }
+
+    .yt-promo-cta {
+        font-size: 0.7rem;
+        padding: 6px 11px;
+    }
+
     .book-promo-banner {
-        height: 112px;
-        border-radius: 10px;
-        padding: 0 12px 0 14px;
+        height: 108px;
+        border-radius: 13px;
+        padding: 0 14px;
         gap: 12px;
     }
 
     .book-promo-thumb {
-        height: 92px;
+        height: 82px;
     }
 
-    .book-promo-info {
-        gap: 3px;
-    }
-
-    .book-promo-author {
-        font-size: 0.68rem;
+    .book-promo-kicker {
+        font-size: 0.65rem;
     }
 
     .book-promo-title {
@@ -4849,6 +4882,19 @@ body {
 
     .book-promo-cta {
         font-size: 0.7rem;
-        padding: 3px 10px;
+        padding: 6px 12px;
+    }
+}
+
+@media (max-width: 420px) {
+    .yt-promo-thumb {
+        flex: 0 0 132px;
+        width: 132px;
+    }
+
+    .yt-promo-cta,
+    .book-promo-cta {
+        padding: 6px 10px;
+        font-size: 0.68rem;
     }
 }
