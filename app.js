@@ -234,15 +234,37 @@ document.addEventListener('DOMContentLoaded', () => {
                 </a>
             `;
 
-            // Insert Ad every 20 posts
+            // Insert alternating banner every 20 posts (Coupang <-> 손문선 장효윤 떡상사 YouTube)
             if ((index + 1) % 20 === 0) {
+                const adSlotIndex = Math.floor((index + 1) / 20) - 1;
                 const screenWidth = window.innerWidth;
                 const adWidth = screenWidth < 768 ? Math.min(screenWidth - 32, 680) : 680;
-                html += `
-                <div class="post-list-item ad-container" style="display: flex; justify-content: center; padding: 20px 0; overflow: hidden; width: 100%;">
-                    <iframe src="https://ads-partners.coupang.com/widgets.html?id=992250&template=carousel&trackingCode=AF5661883&subId=&width=${adWidth}&height=140" width="${adWidth}" height="140" frameborder="0" scrolling="no" referrerpolicy="unsafe-url" browsingtopics style="max-width: 100%; border: none;"></iframe>
-                </div>
-                `;
+                if (adSlotIndex % 2 === 0) {
+                    html += `
+                    <div class="post-list-item ad-container" style="display: flex; justify-content: center; padding: 20px 0; overflow: hidden; width: 100%;">
+                        <iframe src="https://ads-partners.coupang.com/widgets.html?id=992250&template=carousel&trackingCode=AF5661883&subId=&width=${adWidth}&height=140" width="${adWidth}" height="140" frameborder="0" scrolling="no" referrerpolicy="unsafe-url" browsingtopics style="max-width: 100%; border: none;"></iframe>
+                    </div>
+                    `;
+                } else {
+                    html += `
+                    <div class="post-list-item ad-container yt-promo-slot">
+                        <a href="https://www.youtube.com/@tteoksangsa" target="_blank" rel="noopener noreferrer" class="yt-promo-banner" aria-label="손문선 장효윤 떡상사 유튜브 채널 바로가기">
+                            <div class="yt-promo-thumb">
+                                <img src="assets/tteoksangsa-banner.jpg" alt="손문선 장효윤 떡상사" loading="lazy">
+                            </div>
+                            <div class="yt-promo-info">
+                                <div class="yt-promo-badges">
+                                    <span class="yt-promo-yt-badge">▶ YouTube</span>
+                                    <span class="yt-promo-schedule">매주 목요일 18:00</span>
+                                </div>
+                                <div class="yt-promo-title">손문선 장효윤 떡상사</div>
+                                <div class="yt-promo-desc">당신의 통장도 함께 떡상! 본격 마케팅 커머스 대행사</div>
+                                <div class="yt-promo-cta">채널 보러가기 &rarr;</div>
+                            </div>
+                        </a>
+                    </div>
+                    `;
+                }
             }
         });
 
