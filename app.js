@@ -280,8 +280,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 const adWidth = screenWidth < 768 ? Math.min(screenWidth - 32, 680) : 680;
                 if (adSlotIndex % 2 === 0) {
                     html += `
-                    <div class="post-list-item ad-container" style="display: flex; justify-content: center; padding: 20px 0; overflow: hidden; width: 100%;">
-                        <iframe src="https://ads-partners.coupang.com/widgets.html?id=992250&template=carousel&trackingCode=AF5661883&subId=&width=${adWidth}&height=140" width="${adWidth}" height="140" frameborder="0" scrolling="no" referrerpolicy="unsafe-url" browsingtopics style="max-width: 100%; border: none;"></iframe>
+                    <div class="post-list-item ad-container coupang-ad-slot">
+                        <iframe src="https://ads-partners.coupang.com/widgets.html?id=992250&template=carousel&trackingCode=AF5661883&subId=&width=${adWidth}&height=140" width="${adWidth}" height="140" frameborder="0" scrolling="no" referrerpolicy="unsafe-url" browsingtopics style="display: block; margin: 0 auto; max-width: 100%; border: none;"></iframe>
                     </div>
                     `;
                 } else {

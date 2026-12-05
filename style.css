@@ -4529,9 +4529,11 @@ body {
 }
 
 
-/* YouTube Promo Banner (Alternating with Coupang Ad Slot: 680x140) */
+/* YouTube Promo Banner & Coupang Ad Slot (Centered: 680x140) */
+.coupang-ad-slot,
 .yt-promo-slot {
     display: flex;
+    flex-direction: row;
     justify-content: center;
     align-items: center;
     padding: 18px 0;
@@ -4654,6 +4656,7 @@ body {
 }
 
 @media (max-width: 768px) {
+    .coupang-ad-slot,
     .yt-promo-slot {
         padding: 12px 0;
     }
