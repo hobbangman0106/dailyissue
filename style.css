@@ -630,7 +630,78 @@ body {
     transform: translateY(-50%);
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
+}
+
+.visitor-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.045);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    color: #475569;
+    font-size: 0.76rem;
+    line-height: 1;
+    white-space: nowrap;
+    user-select: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.visitor-badge:hover {
+    background: rgba(15, 23, 42, 0.07);
+    border-color: rgba(15, 23, 42, 0.14);
+}
+
+.visitor-icon {
+    width: 13px;
+    height: 13px;
+    color: #475569;
+    stroke-width: 2.2px;
+    flex-shrink: 0;
+}
+
+.visitor-label {
+    font-weight: 600;
+    color: #64748b;
+    letter-spacing: -0.1px;
+}
+
+.visitor-sep {
+    color: #94a3b8;
+    font-weight: 500;
+}
+
+.visitor-count {
+    font-weight: 700;
+    color: #0f172a;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 768px) {
+    .header-content {
+        justify-content: space-between;
+        padding: 0 12px 0 14px;
+        margin-bottom: 10px;
+    }
+
+    .header-actions {
+        position: static;
+        transform: none;
+        gap: 4px;
+    }
+
+    .visitor-badge {
+        padding: 4px 9px;
+        font-size: 0.7rem;
+        gap: 4px;
+    }
+
+    .visitor-icon {
+        width: 12px;
+        height: 12px;
+    }
 }
 
 .header-btn {

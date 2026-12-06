@@ -11,7 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <link rel="stylesheet" href="style.css?v=6.0.9">
+    <link rel="stylesheet" href="style.css?v=6.1.0">
 </head>
 <body>
     <div class="app-container">
@@ -22,9 +22,15 @@
                     <i data-lucide="compass" class="logo-icon"></i>
                     <span>Daily <span>issue</span></span>
                 </div>
-                <div class="header-actions" style="position: absolute; right: 20px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; justify-content: center;">
-                    <button id="search-btn" class="header-btn" aria-label="검색" style="background: transparent; border: none; padding: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; outline: none; border-radius: 50%;">
-                        <i data-lucide="search" style="width: 20px; height: 20px; display: block;"></i>
+                <div class="header-actions">
+                    <div class="visitor-badge" title="오늘 방문자 수" aria-label="오늘 방문자 수">
+                        <i data-lucide="users" class="visitor-icon"></i>
+                        <span class="visitor-label">Today</span>
+                        <span class="visitor-sep">:</span>
+                        <span class="visitor-count" id="today-visitor-count">-</span>
+                    </div>
+                    <button id="search-btn" class="header-btn" aria-label="검색">
+                        <i data-lucide="search"></i>
                     </button>
                 </div>
             </div>
@@ -69,7 +75,7 @@
         </footer>
     </div>
 
-    <script src="data.js?v=6.0.8"></script>
-    <script src="app.js?v=6.0.8"></script>
+    <script src="data.js?v=6.1.0"></script>
+    <script src="app.js?v=6.1.0"></script>
 </body>
 </html>

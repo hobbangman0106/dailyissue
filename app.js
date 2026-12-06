@@ -381,9 +381,50 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // Daily Visitor Counter (KST date-scoped via Abacus public counter API)
+    async function updateTodayVisitorCount() {
+        const countEl = document.getElementById('today-visitor-count');
+        if (!countEl) return;
+
+        // Current date in Korea Standard Time (UTC+9) so counter resets daily at midnight KST
+        const kstDate = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+        const namespace = 'hobbangman0106-dailyissue';
+        const key = `today-${kstDate}`;
+        const sessionKey = `dailyissue_visited_${kstDate}`;
+        const cacheKey = `dailyissue_count_${kstDate}`;
+
+        const cached = localStorage.getItem(cacheKey);
+        if (cached) {
+            countEl.textContent = Number(cached).toLocaleString();
+        }
+
+        const alreadyCounted = sessionStorage.getItem(sessionKey) === '1';
+        const endpoint = alreadyCounted
+            ? `https://abacus.jasoncameron.dev/get/${namespace}/${key}`
+            : `https://abacus.jasoncameron.dev/hit/${namespace}/${key}`;
+
+        try {
+            let res = await fetch(endpoint);
+            if (!res.ok && alreadyCounted) {
+                res = await fetch(`https://abacus.jasoncameron.dev/hit/${namespace}/${key}`);
+            }
+            if (res.ok) {
+                const json = await res.json();
+                if (typeof json.value === 'number') {
+                    countEl.textContent = json.value.toLocaleString();
+                    sessionStorage.setItem(sessionKey, '1');
+                    localStorage.setItem(cacheKey, String(json.value));
+                }
+            }
+        } catch (e) {
+            if (!cached) countEl.textContent = '1';
+        }
+    }
+
     // Initial render
     renderSubTabs();
     renderPosts();
+    updateTodayVisitorCount();
 
     // Background update check
     fetchData();
