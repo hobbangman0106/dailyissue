@@ -4542,6 +4542,7 @@ body {
 }
 
 .coupang-ad-frame {
+    position: relative;
     width: 100%;
     border-radius: 10px;
     overflow: hidden;
@@ -4550,6 +4551,7 @@ body {
 }
 
 .native-ad-card {
+    position: relative;
     display: flex;
     align-items: center;
     width: 100%;
@@ -4561,6 +4563,22 @@ body {
     gap: 20px;
     text-decoration: none;
     transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.native-ad-card::after,
+.coupang-ad-frame::after {
+    content: 'AD';
+    position: absolute;
+    right: 12px;
+    bottom: 8px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    color: #adb5bd;
+    opacity: 0.72;
+    pointer-events: none;
+    line-height: 1;
+    z-index: 2;
 }
 
 .native-ad-card:hover {
@@ -4696,10 +4714,17 @@ body {
     .native-ad-card {
         min-height: auto;
         height: auto;
-        padding: 13px 14px;
+        padding: 13px 14px 18px 14px;
         gap: 13px;
         border-radius: 8px;
         align-items: center;
+    }
+
+    .native-ad-card::after,
+    .coupang-ad-frame::after {
+        right: 10px;
+        bottom: 6px;
+        font-size: 0.58rem;
     }
 
     .native-ad-thumb-wide {
