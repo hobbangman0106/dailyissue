@@ -72,6 +72,46 @@ document.addEventListener('DOMContentLoaded', () => {
     let data = {};
     let isLoaded = false;
 
+    function cleanYoutubeTitle(title) {
+        let s = String(title || '').replace(/\s+/g, ' ').trim();
+        let prefix = '';
+        const m = s.match(/^(\[[^\]]+\])\s*(.*)$/);
+        if (m) {
+            prefix = m[1];
+            s = m[2];
+        }
+        s = s.replace(/\s*#[^\s#]+/g, '').trim();
+        s = s.replace(/\s*\(\s*\d{4}[./-]\d{1,2}[./-]\d{1,2}[^)]*\)\s*$/g, '').trim();
+        for (let i = 0; i < 4; i++) {
+            const prev = s;
+            s = s.replace(/\s*\/\s*(?:SBS|KBS|MBC|JTBC|YTN|OBS|MBN|TV조선|채널A|연합뉴스|한국경제|서울경제|매일경제|EBS|뉴스|20\d{2})[^/]*$/i, '').trim();
+            s = s.replace(/\s*[-–—]\s*\d{1,2}월\s*\d{1,2}일(?:\([월화수목금토일]\))?\s*$/g, '').trim();
+            s = s.replace(/\s*\[(이슈PLAY|9시\s*뉴스|8뉴스|뉴스데스크|뉴스룸|뉴스9|자막뉴스|풀영상|하이라이트|단독|속보)\]\s*$/gi, '').trim();
+            if (s === prev) break;
+        }
+        if (/[|｜]/.test(s)) {
+            const parts = s.split(/\s*[|｜]\s*/).map(x => x.trim()).filter(Boolean);
+            if (parts.length > 1) {
+                let picked = parts[0];
+                if (picked.length < 18 && parts[1] && (picked.length + parts[1].length + 3) <= 44) {
+                    picked = picked + ' · ' + parts[1];
+                }
+                s = picked;
+            }
+        }
+        let full = prefix ? `${prefix} ${s}` : s;
+        const MAX_LEN = 46;
+        if (full.length > MAX_LEN) {
+            let cut = full.slice(0, MAX_LEN - 1);
+            const lastSpace = cut.lastIndexOf(' ');
+            if (lastSpace > MAX_LEN * 0.65) {
+                cut = cut.slice(0, lastSpace);
+            }
+            full = cut.replace(/[,·/:\-–—….\s]+$/, '') + '…';
+        }
+        return full;
+    }
+
     function hydrateData(raw) {
         if (!raw || typeof raw !== 'object') return {};
         const hydrated = {};
@@ -81,7 +121,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         CATEGORIES.forEach(cat => {
             if (cat === '전체') return;
-            const list = Array.isArray(raw[cat]) ? raw[cat].map(p => ({ ...p, Category: p.Category || cat })) : [];
+            const list = Array.isArray(raw[cat]) ? raw[cat].map(p => ({
+                ...p,
+                Category: p.Category || cat,
+                Title: (cat === '유튜브' || p.Portal === 'YouTube') ? cleanYoutubeTitle(p.Title) : p.Title
+            })) : [];
             hydrated[cat] = list;
             if (cat === '유튜브') {
                 youtubeList = list.slice();
