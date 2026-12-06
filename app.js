@@ -69,7 +69,71 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let currentCommunityFilter = sessionStorage.getItem('active_community_filter') || '전체';
 
-    let data = window.LOCAL_DATA || {};
+    let data = {};
+    let isLoaded = false;
+
+    function hydrateData(raw) {
+        if (!raw || typeof raw !== 'object') return {};
+        const hydrated = {};
+        const newsList = [];
+        let youtubeList = [];
+        let communityList = [];
+
+        CATEGORIES.forEach(cat => {
+            if (cat === '전체') return;
+            const list = Array.isArray(raw[cat]) ? raw[cat].map(p => ({ ...p, Category: p.Category || cat })) : [];
+            hydrated[cat] = list;
+            if (cat === '유튜브') {
+                youtubeList = list.slice();
+            } else if (cat === '커뮤니티') {
+                communityList = list.slice();
+            } else {
+                newsList.push(...list);
+            }
+        });
+
+        if (Array.isArray(raw['전체']) && raw['전체'].length > 0) {
+            hydrated['전체'] = raw['전체'];
+        } else {
+            newsList.sort((a, b) => ((b.Score || 0) - (a.Score || 0)) || (new Date(b.Date || 0) - new Date(a.Date || 0)));
+            youtubeList.sort((a, b) => ((b.Score || 0) - (a.Score || 0)) || (new Date(b.Date || 0) - new Date(a.Date || 0)));
+
+            const mixedAll = [];
+            let newsIdx = 0;
+            let commIdx = 0;
+            let ytIdx = 0;
+
+            while (newsIdx < newsList.length || commIdx < communityList.length || ytIdx < youtubeList.length) {
+                for (let i = 0; i < 3 && newsIdx < newsList.length; i++) {
+                    mixedAll.push(newsList[newsIdx++]);
+                }
+                if (commIdx < communityList.length) {
+                    mixedAll.push(communityList[commIdx++]);
+                }
+                for (let i = 0; i < 2 && newsIdx < newsList.length; i++) {
+                    mixedAll.push(newsList[newsIdx++]);
+                }
+                if (commIdx < communityList.length) {
+                    mixedAll.push(communityList[commIdx++]);
+                }
+                if (ytIdx < youtubeList.length) {
+                    mixedAll.push(youtubeList[ytIdx++]);
+                }
+            }
+            hydrated['전체'] = mixedAll;
+        }
+
+        return hydrated;
+    }
+
+    // Restore instant cached snapshot if available in current browser session
+    try {
+        const cachedRaw = sessionStorage.getItem('dailyissue_data_cache_v1');
+        if (cachedRaw) {
+            data = hydrateData(JSON.parse(cachedRaw));
+            isLoaded = Object.keys(data).length > 0;
+        }
+    } catch (e) {}
 
     const postsList = document.getElementById('posts-list');
     const tabsNav = document.getElementById('category-tabs');
@@ -218,22 +282,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function fetchData() {
         try {
-            const response = await fetch('data.json?t=' + new Date().getTime());
+            // 10-minute cache bucket lets CDN & browser disk cache serve repeat visits with 0 KB bandwidth
+            const cacheBucket = Math.floor(Date.now() / (10 * 60 * 1000));
+            const response = await fetch('data.json?v=' + cacheBucket);
             if (response.ok) {
-                const fetchedData = await response.json();
-                if (Object.keys(fetchedData).length > 0) {
-                    const currentStr = JSON.stringify(data);
-                    const fetchedStr = JSON.stringify(fetchedData);
-                    if (currentStr !== fetchedStr) {
-                        data = fetchedData;
-                        window.LOCAL_DATA = fetchedData;
+                const text = await response.text();
+                const prevText = sessionStorage.getItem('dailyissue_data_cache_v1');
+                if (!isLoaded || text !== prevText) {
+                    const fetchedData = JSON.parse(text);
+                    if (Object.keys(fetchedData).length > 0) {
+                        data = hydrateData(fetchedData);
+                        isLoaded = true;
+                        try {
+                            sessionStorage.setItem('dailyissue_data_cache_v1', text);
+                        } catch (e) {}
                         renderSubTabs();
                         renderPosts();
                     }
                 }
             }
         } catch (e) {
-            console.error('Background fetch failed', e);
+            console.error('Data fetch failed', e);
+            if (!isLoaded && postsList) {
+                postsList.innerHTML = '<div class="empty-state">데이터를 불러오지 못했습니다. 새로고침해 주세요.</div>';
+            }
         }
     }
 
@@ -246,6 +318,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (displayPosts.length === 0) {
+            if (!isLoaded) return; // Keep loading shimmer while initial data.json fetch completes
             postsList.innerHTML = '<div class="empty-state">해당 카테고리에 게시글이 없습니다.</div>';
             return;
         }

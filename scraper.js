@@ -1463,7 +1463,7 @@ async function scrape() {
                         if (task.portal === 'YouTube') {
                             matched = postsInCat.filter(p => p.Portal === 'YouTube' && p.Title && p.Title.startsWith(`[${task.channelName}]`));
                         } else {
-                            matched = postsInCat.filter(p => p.Portal === task.portal && p.Category === task.cat);
+                            matched = postsInCat.filter(p => p.Portal === task.portal && (p.Category || catKey) === task.cat);
                         }
                         fallbackPosts.push(...matched);
                     }
@@ -1522,54 +1522,46 @@ async function scrape() {
 
     // Sort individual categories by Score descending
     for (const cat of CATEGORIES) {
-        if (cat === '전체' || cat === '유튜브' || cat === '커뮤니티') continue;
+        if (cat === '전체' || cat === '커뮤니티') continue;
         results[cat].sort((a, b) => {
             if ((b.Score || 0) !== (a.Score || 0)) return (b.Score || 0) - (a.Score || 0);
             return new Date(b.Date || 0) - new Date(a.Date || 0);
         });
     }
 
-    // Sort newsList by Score descending (highest popularity/interest first)
-    newsList.sort((a, b) => {
-        if ((b.Score || 0) !== (a.Score || 0)) return (b.Score || 0) - (a.Score || 0);
-        return new Date(b.Date || 0) - new Date(a.Date || 0);
-    });
+    // Build compact minified payload (omit duplicated '전체' tab and internal-only fields;
+    // the frontend constructs '전체' in memory with identical interleaving to cut bandwidth ~75%)
+    const MAX_PER_NEWS_CAT = 100;
+    const MAX_YOUTUBE = 150;
+    const compactResults = {};
 
-    // Sort youtubeList by Score descending
-    youtubeList.sort((a, b) => {
-        if ((b.Score || 0) !== (a.Score || 0)) return (b.Score || 0) - (a.Score || 0);
-        return new Date(b.Date || 0) - new Date(a.Date || 0);
-    });
+    const compactPost = (p) => {
+        const out = {
+            Title: p.Title,
+            Link: p.Link,
+            Portal: p.Portal,
+            Date: p.Date,
+            Score: p.Score
+        };
+        if (p.SubCategory) out.SubCategory = p.SubCategory;
+        return out;
+    };
 
-    // Interleave news, community best posts, and YouTube into '전체':
-    // Cycle: 3 news -> 1 community -> 2 news -> 1 community -> 1 YouTube
-    const mixedAll = [];
-    let newsIdx = 0;
-    let commIdx = 0;
-    let ytIdx = 0;
-
-    while (newsIdx < newsList.length || commIdx < communityList.length || ytIdx < youtubeList.length) {
-        for (let i = 0; i < 3 && newsIdx < newsList.length; i++) {
-            mixedAll.push(newsList[newsIdx++]);
+    for (const cat of CATEGORIES) {
+        if (cat === '전체') continue;
+        let list = results[cat] || [];
+        if (cat === '유튜브') {
+            list = youtubeList
+                .slice()
+                .sort((a, b) => ((b.Score || 0) - (a.Score || 0)) || (new Date(b.Date || 0) - new Date(a.Date || 0)))
+                .slice(0, MAX_YOUTUBE);
+        } else if (cat !== '커뮤니티') {
+            list = list.slice(0, MAX_PER_NEWS_CAT);
         }
-        if (commIdx < communityList.length) {
-            mixedAll.push(communityList[commIdx++]);
-        }
-        for (let i = 0; i < 2 && newsIdx < newsList.length; i++) {
-            mixedAll.push(newsList[newsIdx++]);
-        }
-        if (commIdx < communityList.length) {
-            mixedAll.push(communityList[commIdx++]);
-        }
-        if (ytIdx < youtubeList.length) {
-            mixedAll.push(youtubeList[ytIdx++]);
-        }
+        compactResults[cat] = list.map(compactPost);
     }
 
-    results['전체'] = mixedAll;
-
-    fs.writeFileSync(DATA_FILE, JSON.stringify(results, null, 2));
-    fs.writeFileSync(JS_DATA_FILE, 'window.LOCAL_DATA = ' + JSON.stringify(results, null, 2) + ';');
+    fs.writeFileSync(DATA_FILE, JSON.stringify(compactResults));
     console.log('Update Complete.');
 }
 
