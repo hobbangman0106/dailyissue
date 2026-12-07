@@ -64,10 +64,12 @@ body {
     margin-bottom: 0;
 }
 
-.logo i {
+.logo i,
+.logo svg {
     stroke-width: 2.5px;
     width: 22px;
     height: 22px;
+    flex-shrink: 0;
 }
 
 .category-tabs {

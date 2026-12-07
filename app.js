@@ -17,8 +17,6 @@ function scrollToTopInstant() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    if (window.lucide) window.lucide.createIcons();
-
     const navType = getNavigationType();
     if (navType !== 'back_forward') {
         sessionStorage.removeItem('prev_scroll_y');
@@ -353,28 +351,20 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function renderPosts() {
-        if (!postsList) return;
+    // Progressive Rendering (Infinite Scroll) State
+    const BATCH_SIZE = 40;
+    const AD_TYPES = ['coupang', 'tteoksangsa', 'kyobo'];
+    let activeDisplayPosts = [];
+    let renderedCount = 0;
+    let lastAdType = null;
+    let scrollObserver = null;
 
-        let displayPosts = data[currentCategory] || [];
-        if (currentCategory === '커뮤니티' && currentCommunityFilter && currentCommunityFilter !== '전체') {
-            displayPosts = displayPosts.filter(p => p.Portal === currentCommunityFilter);
-        }
-
-        if (displayPosts.length === 0) {
-            if (!isLoaded) return; // Keep loading shimmer while initial data.json fetch completes
-            postsList.innerHTML = '<div class="empty-state">해당 카테고리에 게시글이 없습니다.</div>';
-            return;
-        }
-
-        const visitedLinks = JSON.parse(localStorage.getItem('visited_news') || '[]');
-        const AD_TYPES = ['coupang', 'tteoksangsa', 'kyobo'];
-        let lastAdType = null;
+    function buildBatchHtml(startIdx, endIdx, visitedSet, adWidth) {
         let html = '';
-
-        displayPosts.forEach((post, index) => {
+        for (let index = startIdx; index < endIdx; index++) {
+            const post = activeDisplayPosts[index];
             const portalColor = PORTAL_COLORS[post.Portal] || PORTAL_COLORS['default'];
-            const isVisited = visitedLinks.includes(post.Link) ? 'visited-post' : '';
+            const isVisited = visitedSet.has(post.Link) ? 'visited-post' : '';
             const safeLink = escapeHtml(post.Link);
             const safeTitle = escapeHtml(post.Title);
             const safePortal = escapeHtml(post.Portal);
@@ -398,13 +388,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 const pickedAd = pool[Math.floor(Math.random() * pool.length)];
                 lastAdType = pickedAd;
 
-                const listWidth = postsList ? postsList.clientWidth : 0;
-                const adWidth = listWidth > 0 ? listWidth : (window.innerWidth < 768 ? Math.max(window.innerWidth - 20, 300) : 860);
                 if (pickedAd === 'coupang') {
                     html += `
                     <div class="post-list-item ad-container coupang-ad-slot">
                         <div class="coupang-ad-frame">
-                            <iframe src="https://ads-partners.coupang.com/widgets.html?id=992250&template=carousel&trackingCode=AF5661883&subId=&width=${adWidth}&height=140" width="${adWidth}" height="140" frameborder="0" scrolling="no" referrerpolicy="unsafe-url" browsingtopics style="display: block; width: 100%; border: none;"></iframe>
+                            <iframe loading="lazy" src="https://ads-partners.coupang.com/widgets.html?id=992250&template=carousel&trackingCode=AF5661883&subId=&width=${adWidth}&height=140" width="${adWidth}" height="140" frameborder="0" scrolling="no" referrerpolicy="unsafe-url" browsingtopics style="display: block; width: 100%; border: none;"></iframe>
                         </div>
                     </div>
                     `;
@@ -452,18 +440,89 @@ document.addEventListener('DOMContentLoaded', () => {
                     `;
                 }
             }
-        });
+        }
+        return html;
+    }
 
-        postsList.innerHTML = html;
+    function appendNextBatch(count = BATCH_SIZE) {
+        if (!postsList || renderedCount >= activeDisplayPosts.length) return;
 
-        const items = postsList.querySelectorAll('.post-list-item');
-        items.forEach((item, i) => {
-            item.style.animationDelay = `${Math.min(i, 20) * 0.03}s`;
-            item.classList.add('fade-in-up');
-        });
+        const visitedSet = new Set(JSON.parse(localStorage.getItem('visited_news') || '[]'));
+        const listWidth = postsList.clientWidth || 0;
+        const adWidth = listWidth > 0 ? listWidth : (window.innerWidth < 768 ? Math.max(window.innerWidth - 20, 300) : 860);
 
-        if (window.lucide) {
-            window.lucide.createIcons();
+        const nextEnd = Math.min(renderedCount + count, activeDisplayPosts.length);
+        const batchHtml = buildBatchHtml(renderedCount, nextEnd, visitedSet, adWidth);
+
+        const sentinel = document.getElementById('scroll-sentinel');
+        if (sentinel) {
+            sentinel.insertAdjacentHTML('beforebegin', batchHtml);
+        } else {
+            postsList.insertAdjacentHTML('beforeend', batchHtml);
+        }
+
+        renderedCount = nextEnd;
+
+        if (renderedCount >= activeDisplayPosts.length && sentinel) {
+            if (scrollObserver) scrollObserver.disconnect();
+            sentinel.remove();
+        }
+    }
+
+    function renderPosts() {
+        if (!postsList) return;
+
+        if (scrollObserver) {
+            scrollObserver.disconnect();
+            scrollObserver = null;
+        }
+
+        let displayPosts = data[currentCategory] || [];
+        if (currentCategory === '커뮤니티' && currentCommunityFilter && currentCommunityFilter !== '전체') {
+            displayPosts = displayPosts.filter(p => p.Portal === currentCommunityFilter);
+        }
+
+        if (displayPosts.length === 0) {
+            if (!isLoaded) return; // Keep loading shimmer while initial data.json fetch completes
+            postsList.innerHTML = '<div class="empty-state">해당 카테고리에 게시글이 없습니다.</div>';
+            return;
+        }
+
+        activeDisplayPosts = displayPosts;
+        renderedCount = 0;
+        lastAdType = null;
+
+        let initialCount = BATCH_SIZE;
+        if (navType === 'back_forward') {
+            const savedCount = parseInt(sessionStorage.getItem('prev_rendered_count') || '0', 10);
+            if (savedCount > initialCount) {
+                initialCount = Math.min(savedCount, activeDisplayPosts.length);
+            }
+        }
+
+        const visitedSet = new Set(JSON.parse(localStorage.getItem('visited_news') || '[]'));
+        const listWidth = postsList.clientWidth || 0;
+        const adWidth = listWidth > 0 ? listWidth : (window.innerWidth < 768 ? Math.max(window.innerWidth - 20, 300) : 860);
+
+        const firstEnd = Math.min(initialCount, activeDisplayPosts.length);
+        const initialHtml = buildBatchHtml(0, firstEnd, visitedSet, adWidth);
+        renderedCount = firstEnd;
+
+        postsList.innerHTML = initialHtml + (renderedCount < activeDisplayPosts.length ? '<div id="scroll-sentinel" style="height: 1px;"></div>' : '');
+
+        if (renderedCount < activeDisplayPosts.length) {
+            const sentinel = document.getElementById('scroll-sentinel');
+            if (sentinel && 'IntersectionObserver' in window) {
+                scrollObserver = new IntersectionObserver((entries) => {
+                    if (entries.some(e => e.isIntersecting)) {
+                        appendNextBatch(BATCH_SIZE);
+                    }
+                }, { rootMargin: '600px 0px' });
+                scrollObserver.observe(sentinel);
+            } else {
+                // Fallback for very old browsers without IntersectionObserver
+                appendNextBatch(activeDisplayPosts.length - renderedCount);
+            }
         }
 
         if (navType === 'back_forward') {
@@ -475,6 +534,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         behavior: 'instant'
                     });
                     sessionStorage.removeItem('prev_scroll_y');
+                    sessionStorage.removeItem('prev_rendered_count');
                 }, 50);
             }
         }
@@ -487,6 +547,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const link = anchor.getAttribute('data-link') || anchor.getAttribute('href');
             anchor.classList.add('visited-post');
             sessionStorage.setItem('prev_scroll_y', window.scrollY);
+            sessionStorage.setItem('prev_rendered_count', String(renderedCount));
             sessionStorage.setItem('prev_category', currentCategory);
 
             let visitedLinks = JSON.parse(localStorage.getItem('visited_news') || '[]');
