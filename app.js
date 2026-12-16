@@ -178,6 +178,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (e) {}
 
     const postsList = document.getElementById('posts-list');
+    const pcSidebar = document.getElementById('pc-sidebar');
     const tabsNav = document.getElementById('category-tabs');
     const subTabsNav = document.getElementById('subcategory-tabs');
 
@@ -352,7 +353,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Progressive Rendering (Infinite Scroll) State
-    const HERO_COUNT = 3;
     const BATCH_SIZE = 40;
     const AD_TYPES = ['coupang', 'tteoksangsa', 'kyobo'];
     let activeDisplayPosts = [];
@@ -360,32 +360,103 @@ document.addEventListener('DOMContentLoaded', () => {
     let lastAdType = null;
     let scrollObserver = null;
 
-    function buildHeroHtml(count, visitedSet) {
-        let html = '<section class="hero-grid" aria-label="주요 헤드라인">';
-        for (let index = 0; index < count; index++) {
-            const post = activeDisplayPosts[index];
-            const portalColor = PORTAL_COLORS[post.Portal] || PORTAL_COLORS['default'];
-            const isVisited = visitedSet.has(post.Link) ? 'visited-post' : '';
-            const safeLink = escapeHtml(post.Link);
-            const safeTitle = escapeHtml(post.Title);
-            const displayPortal = post.Portal === 'Google News' ? '구글뉴스' : post.Portal;
-            const safePortal = escapeHtml(displayPortal);
-            const safeCat = escapeHtml(post.Category);
-            const rankStr = String(index + 1).padStart(2, '0');
-
-            html += `
-                <a href="${safeLink}" class="post-list-item hero-card ${isVisited}" data-link="${safeLink}">
-                    <div class="item-meta">
-                        <span class="hero-rank">${rankStr}</span>
-                        <span class="item-badge" style="background-color: ${portalColor};">${safePortal}</span>
-                        <span class="hero-cat">${safeCat}</span>
-                    </div>
-                    <h3 class="item-title">${safeTitle}</h3>
-                </a>
-            `;
+    function switchCategory(cat) {
+        if (!CATEGORIES.includes(cat)) return;
+        currentCategory = cat;
+        if (currentCategory !== '커뮤니티') {
+            currentCommunityFilter = '전체';
+            sessionStorage.setItem('active_community_filter', '전체');
         }
-        html += '</section>';
-        return html;
+        sessionStorage.setItem('active_category', currentCategory);
+        sessionStorage.removeItem('prev_scroll_y');
+        if (tabsNav) {
+            tabsNav.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.category === currentCategory);
+            });
+        }
+        renderSubTabs();
+        renderPosts();
+        scrollToTopInstant();
+    }
+
+    function renderSidebar() {
+        if (!pcSidebar || !isLoaded) return;
+        const visitedSet = new Set(JSON.parse(localStorage.getItem('visited_news') || '[]'));
+
+        const commPosts = (data['커뮤니티'] || []).slice(0, 10);
+        const ytPosts = (data['유튜브'] || []).slice(0, 6);
+        const topNews = [
+            ...(data['경제'] || []).slice(0, 4),
+            ...(data['사회'] || []).slice(0, 3),
+            ...(data['정치'] || []).slice(0, 3)
+        ].sort((a, b) => (b.Score || 0) - (a.Score || 0)).slice(0, 10);
+
+        const buildRankWidget = (title, targetCat, list, showPortal = true) => {
+            if (!list || list.length === 0) return '';
+            let itemsHtml = '';
+            list.forEach((p, idx) => {
+                const rankStr = String(idx + 1).padStart(2, '0');
+                const isVisited = visitedSet.has(p.Link) ? 'visited-post' : '';
+                const safeLink = escapeHtml(p.Link);
+                const safeTitle = escapeHtml(p.Title);
+                const portalLabel = escapeHtml(p.Portal === 'Google News' ? '구글' : p.Portal);
+                itemsHtml += `
+                    <a href="${safeLink}" class="desk-item ${isVisited}" data-link="${safeLink}">
+                        <span class="desk-rank ${idx < 3 ? 'desk-rank-top' : ''}">${rankStr}</span>
+                        <span class="desk-item-title">${safeTitle}</span>
+                        ${showPortal ? `<span class="desk-item-source">${portalLabel}</span>` : ''}
+                    </a>
+                `;
+            });
+            return `
+                <section class="desk-widget">
+                    <div class="desk-widget-header">
+                        <h2 class="desk-widget-title">${title}</h2>
+                        <button type="button" class="desk-more-btn" data-jump-cat="${targetCat}">더보기 ›</button>
+                    </div>
+                    <div class="desk-widget-list">${itemsHtml}</div>
+                </section>
+            `;
+        };
+
+        const buildYoutubeWidget = (list) => {
+            if (!list || list.length === 0) return '';
+            let itemsHtml = '';
+            list.forEach((p) => {
+                const isVisited = visitedSet.has(p.Link) ? 'visited-post' : '';
+                const safeLink = escapeHtml(p.Link);
+                const safeTitle = escapeHtml(p.Title);
+                itemsHtml += `
+                    <a href="${safeLink}" class="desk-yt-item ${isVisited}" data-link="${safeLink}">
+                        <span class="desk-yt-icon" aria-hidden="true">▶</span>
+                        <span class="desk-yt-title">${safeTitle}</span>
+                    </a>
+                `;
+            });
+            return `
+                <section class="desk-widget">
+                    <div class="desk-widget-header">
+                        <h2 class="desk-widget-title">추천 유튜브</h2>
+                        <button type="button" class="desk-more-btn" data-jump-cat="유튜브">더보기 ›</button>
+                    </div>
+                    <div class="desk-widget-list">${itemsHtml}</div>
+                </section>
+            `;
+        };
+
+        let sidebarHtml = '';
+        if (currentCategory === '커뮤니티') {
+            sidebarHtml += buildRankWidget('주요 헤드라인 뉴스', '전체', topNews, true);
+            sidebarHtml += buildYoutubeWidget(ytPosts);
+        } else if (currentCategory === '유튜브') {
+            sidebarHtml += buildRankWidget('실시간 커뮤니티 베스트', '커뮤니티', commPosts, true);
+            sidebarHtml += buildRankWidget('주요 헤드라인 뉴스', '전체', topNews.slice(0, 6), true);
+        } else {
+            sidebarHtml += buildRankWidget('실시간 커뮤니티 베스트', '커뮤니티', commPosts, true);
+            sidebarHtml += buildYoutubeWidget(ytPosts);
+        }
+
+        pcSidebar.innerHTML = sidebarHtml;
     }
 
     function buildBatchHtml(startIdx, endIdx, visitedSet, adWidth) {
@@ -408,9 +479,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 </a>
             `;
 
-            // Insert random banner every 20 grid items (keeps 2-column PC rows perfectly even)
-            const gridOrder = index - HERO_COUNT + 1;
-            if (gridOrder > 0 && gridOrder % 20 === 0) {
+            // Insert random banner every 20 posts (쿠팡 / 떡상사 유튜브 / 교보문고 기질육아)
+            if ((index + 1) % 20 === 0) {
                 const pool = lastAdType ? AD_TYPES.filter(t => t !== lastAdType) : AD_TYPES;
                 const pickedAd = pool[Math.floor(Math.random() * pool.length)];
                 lastAdType = pickedAd;
@@ -475,9 +545,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!postsList || renderedCount >= activeDisplayPosts.length) return;
 
         const visitedSet = new Set(JSON.parse(localStorage.getItem('visited_news') || '[]'));
-        const gridEl = document.getElementById('posts-grid') || postsList;
-        const listWidth = gridEl.clientWidth || postsList.clientWidth || 0;
-        const adWidth = listWidth > 0 ? listWidth : (window.innerWidth < 768 ? Math.max(window.innerWidth - 20, 300) : 1140);
+        const listWidth = postsList.clientWidth || 0;
+        const adWidth = listWidth > 0 ? listWidth : (window.innerWidth < 768 ? Math.max(window.innerWidth - 20, 300) : 760);
 
         const nextEnd = Math.min(renderedCount + count, activeDisplayPosts.length);
         const batchHtml = buildBatchHtml(renderedCount, nextEnd, visitedSet, adWidth);
@@ -486,7 +555,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (sentinel) {
             sentinel.insertAdjacentHTML('beforebegin', batchHtml);
         } else {
-            gridEl.insertAdjacentHTML('beforeend', batchHtml);
+            postsList.insertAdjacentHTML('beforeend', batchHtml);
         }
 
         renderedCount = nextEnd;
@@ -513,6 +582,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (displayPosts.length === 0) {
             if (!isLoaded) return; // Keep loading shimmer while initial data.json fetch completes
             postsList.innerHTML = '<div class="empty-state">해당 카테고리에 게시글이 없습니다.</div>';
+            renderSidebar();
             return;
         }
 
@@ -520,7 +590,7 @@ document.addEventListener('DOMContentLoaded', () => {
         renderedCount = 0;
         lastAdType = null;
 
-        let initialCount = HERO_COUNT + BATCH_SIZE;
+        let initialCount = BATCH_SIZE;
         if (navType === 'back_forward') {
             const savedCount = parseInt(sessionStorage.getItem('prev_rendered_count') || '0', 10);
             if (savedCount > initialCount) {
@@ -530,19 +600,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const visitedSet = new Set(JSON.parse(localStorage.getItem('visited_news') || '[]'));
         const listWidth = postsList.clientWidth || 0;
-        const adWidth = listWidth > 0 ? listWidth : (window.innerWidth < 768 ? Math.max(window.innerWidth - 20, 300) : 1140);
+        const adWidth = listWidth > 0 ? listWidth : (window.innerWidth < 768 ? Math.max(window.innerWidth - 20, 300) : 760);
 
-        const heroEnd = Math.min(HERO_COUNT, activeDisplayPosts.length);
         const firstEnd = Math.min(initialCount, activeDisplayPosts.length);
-        const heroHtml = buildHeroHtml(heroEnd, visitedSet);
-        const gridHtml = firstEnd > heroEnd ? buildBatchHtml(heroEnd, firstEnd, visitedSet, adWidth) : '';
+        const initialHtml = buildBatchHtml(0, firstEnd, visitedSet, adWidth);
         renderedCount = firstEnd;
 
-        const sentinelHtml = renderedCount < activeDisplayPosts.length
-            ? '<div id="scroll-sentinel" style="height: 1px; grid-column: 1 / -1;"></div>'
-            : '';
-
-        postsList.innerHTML = `${heroHtml}<div class="posts-grid" id="posts-grid">${gridHtml}${sentinelHtml}</div>`;
+        postsList.innerHTML = initialHtml + (renderedCount < activeDisplayPosts.length ? '<div id="scroll-sentinel" style="height: 1px;"></div>' : '');
+        renderSidebar();
 
         if (renderedCount < activeDisplayPosts.length) {
             const sentinel = document.getElementById('scroll-sentinel');
@@ -577,6 +642,30 @@ document.addEventListener('DOMContentLoaded', () => {
     if (postsList) {
         postsList.addEventListener('click', (e) => {
             const anchor = e.target.closest('a.post-list-item');
+            if (!anchor) return;
+            const link = anchor.getAttribute('data-link') || anchor.getAttribute('href');
+            anchor.classList.add('visited-post');
+            sessionStorage.setItem('prev_scroll_y', window.scrollY);
+            sessionStorage.setItem('prev_rendered_count', String(renderedCount));
+            sessionStorage.setItem('prev_category', currentCategory);
+
+            let visitedLinks = JSON.parse(localStorage.getItem('visited_news') || '[]');
+            if (link && !visitedLinks.includes(link)) {
+                visitedLinks.push(link);
+                if (visitedLinks.length > 500) visitedLinks.shift();
+                localStorage.setItem('visited_news', JSON.stringify(visitedLinks));
+            }
+        });
+    }
+
+    if (pcSidebar) {
+        pcSidebar.addEventListener('click', (e) => {
+            const moreBtn = e.target.closest('button[data-jump-cat]');
+            if (moreBtn) {
+                switchCategory(moreBtn.getAttribute('data-jump-cat'));
+                return;
+            }
+            const anchor = e.target.closest('a[data-link]');
             if (!anchor) return;
             const link = anchor.getAttribute('data-link') || anchor.getAttribute('href');
             anchor.classList.add('visited-post');
