@@ -145,7 +145,7 @@ body {
     max-width: 100%;
     overflow: hidden;
     text-decoration: none;
-    border-bottom: 1px solid var(--border-color);
+    border-bottom: 1px solid #f2f3f5;
     transition: var(--transition);
     position: relative;
     -webkit-tap-highlight-color: transparent; /* 모바일 터치 하이라이트 투명화 */
@@ -286,7 +286,7 @@ body {
     }
 
     .post-list-item {
-        padding: 7px 0;
+        padding: 11px 0;
         gap: 8px;
         min-width: 0;
         max-width: 100%;
@@ -994,14 +994,14 @@ body {
     .posts-list-container > a.post-list-item {
         padding: 10px 6px;
         gap: 10px;
-        border-bottom: 1px solid #eceef0;
+        border-bottom: 1px solid #f2f3f5;
         border-radius: 6px;
         transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .posts-list-container > a.post-list-item:hover {
         background-color: #f8f9fa;
-        border-bottom-color: #e4e4e7;
+        border-bottom-color: #eceef0;
     }
 
     .posts-list-container > a.post-list-item:hover .item-title {
@@ -1152,7 +1152,7 @@ body {
         gap: 8px;
         padding: 6px 2px;
         text-decoration: none;
-        border-bottom: 1px solid #eceef0;
+        border-bottom: 1px solid #f1f2f4;
         transition: color 0.15s ease;
         flex-shrink: 0;
     }
