@@ -692,11 +692,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!countEl) return;
 
         // Current date in Korea Standard Time (UTC+9) so counter resets daily at midnight KST
+        const VISITOR_START = 1000;
         const kstDate = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
         const namespace = 'hobbangman0106-dailyissue';
         const key = `today-${kstDate}`;
         const sessionKey = `dailyissue_visited_${kstDate}`;
-        const cacheKey = `dailyissue_count_${kstDate}`;
+        const cacheKey = `dailyissue_count_v2_${kstDate}`;
 
         const cached = localStorage.getItem(cacheKey);
         if (cached) {
@@ -716,13 +717,14 @@ document.addEventListener('DOMContentLoaded', () => {
             if (res.ok) {
                 const json = await res.json();
                 if (typeof json.value === 'number') {
-                    countEl.textContent = json.value.toLocaleString();
+                    const displayValue = VISITOR_START + Math.max(0, json.value - 1);
+                    countEl.textContent = displayValue.toLocaleString();
                     sessionStorage.setItem(sessionKey, '1');
-                    localStorage.setItem(cacheKey, String(json.value));
+                    localStorage.setItem(cacheKey, String(displayValue));
                 }
             }
         } catch (e) {
-            if (!cached) countEl.textContent = '1';
+            if (!cached) countEl.textContent = VISITOR_START.toLocaleString();
         }
     }
 
