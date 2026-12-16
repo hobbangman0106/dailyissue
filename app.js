@@ -369,14 +369,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const safeTitle = escapeHtml(post.Title);
             const safePortal = escapeHtml(post.Portal);
             const safeCat = escapeHtml(post.Category);
-            const safeSub = post.SubCategory ? escapeHtml(post.SubCategory) : '';
 
             html += `
                 <a href="${safeLink}" class="post-list-item ${isVisited}" data-link="${safeLink}">
                     <div class="item-meta">
                         <span class="item-badge" style="background-color: ${portalColor};">${safePortal}</span>
                         <span class="cat-badge">${safeCat}</span>
-                        ${safeSub ? `<span class="cat-badge item-subcat">${safeSub}</span>` : ''}
                     </div>
                     <h3 class="item-title">${safeTitle}</h3>
                 </a>
