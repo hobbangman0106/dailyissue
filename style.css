@@ -1062,7 +1062,7 @@ body {
         padding: 6px 11px;
     }
 
-    /* Right Sticky Sidebar (306px, compact + scrollable if viewport is short) */
+    /* Right Sticky Sidebar (306px, exact 5:5 split adapting to any screen height) */
     .pc-sidebar {
         display: flex;
         flex-direction: column;
@@ -1072,34 +1072,25 @@ body {
         position: sticky;
         top: 106px;
         align-self: flex-start;
-        max-height: calc(100vh - 118px);
-        overflow-y: auto;
-        padding-bottom: 10px;
-        scrollbar-width: thin;
-        scrollbar-color: #d4d4d8 transparent;
-    }
-
-    .pc-sidebar::-webkit-scrollbar {
-        width: 4px;
-    }
-
-    .pc-sidebar::-webkit-scrollbar-thumb {
-        background: #d4d4d8;
-        border-radius: 4px;
-    }
-
-    .pc-sidebar::-webkit-scrollbar-track {
-        background: transparent;
+        height: calc(100vh - 122px);
+        max-height: 760px;
+        overflow: hidden;
     }
 
     .desk-widget {
+        flex: 1 1 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
         background: #fafafa;
         border: 1px solid #e4e4e7;
         border-radius: 10px;
-        padding: 13px 15px 11px 15px;
+        padding: 13px 14px 10px 15px;
+        overflow: hidden;
     }
 
     .desk-widget-header {
+        flex-shrink: 0;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -1131,8 +1122,27 @@ body {
     }
 
     .desk-widget-list {
+        flex: 1 1 0;
+        min-height: 0;
         display: flex;
         flex-direction: column;
+        overflow-y: auto;
+        padding-right: 4px;
+        scrollbar-width: thin;
+        scrollbar-color: #d4d4d8 transparent;
+    }
+
+    .desk-widget-list::-webkit-scrollbar {
+        width: 3px;
+    }
+
+    .desk-widget-list::-webkit-scrollbar-thumb {
+        background: #d4d4d8;
+        border-radius: 3px;
+    }
+
+    .desk-widget-list::-webkit-scrollbar-track {
+        background: transparent;
     }
 
     .desk-item {
@@ -1143,6 +1153,7 @@ body {
         text-decoration: none;
         border-bottom: 1px solid #eceef0;
         transition: color 0.15s ease;
+        flex-shrink: 0;
     }
 
     .desk-item:last-child {
@@ -1187,56 +1198,12 @@ body {
 
     .desk-item-source {
         flex-shrink: 0;
-        font-size: 0.66rem;
+        max-width: 58px;
+        font-size: 0.65rem;
         font-weight: 500;
         color: #8b8f96;
         white-space: nowrap;
-    }
-
-    .desk-yt-item {
-        display: flex;
-        align-items: center;
-        gap: 7px;
-        padding: 6px 2px;
-        text-decoration: none;
-        border-bottom: 1px solid #eceef0;
-    }
-
-    .desk-yt-item:last-child {
-        border-bottom: none;
-        padding-bottom: 2px;
-    }
-
-    .desk-yt-icon {
-        flex-shrink: 0;
-        font-size: 0.58rem;
-        color: #71717a;
-    }
-
-    .desk-yt-title {
-        flex: 1;
-        min-width: 0;
-        font-size: 0.81rem;
-        font-weight: 500;
-        color: #27272a;
-        line-height: 1.35;
-        letter-spacing: -0.3px;
-        white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-    }
-
-    .desk-yt-item:hover .desk-yt-title {
-        color: #000000;
-        text-decoration: underline;
-        text-underline-offset: 3px;
-    }
-
-    .desk-yt-item:hover .desk-yt-icon {
-        color: #18181b;
-    }
-
-    .desk-yt-item.visited-post .desk-yt-title {
-        color: #a1a1aa;
     }
 }

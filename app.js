@@ -384,7 +384,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const visitedSet = new Set(JSON.parse(localStorage.getItem('visited_news') || '[]'));
 
         const commPosts = (data['커뮤니티'] || []).slice(0, 10);
-        const ytPosts = (data['유튜브'] || []).slice(0, 6);
+        const ytPosts = (data['유튜브'] || []).slice(0, 10);
         const topNews = [
             ...(data['경제'] || []).slice(0, 4),
             ...(data['사회'] || []).slice(0, 3),
@@ -422,14 +422,19 @@ document.addEventListener('DOMContentLoaded', () => {
         const buildYoutubeWidget = (list) => {
             if (!list || list.length === 0) return '';
             let itemsHtml = '';
-            list.forEach((p) => {
+            list.forEach((p, idx) => {
+                const rankStr = String(idx + 1).padStart(2, '0');
                 const isVisited = visitedSet.has(p.Link) ? 'visited-post' : '';
                 const safeLink = escapeHtml(p.Link);
-                const safeTitle = escapeHtml(p.Title);
+                const rawTitle = p.Title || '';
+                const chMatch = rawTitle.match(/^\[([^\]]+)\]\s*(.*)$/);
+                const displayTitle = chMatch ? chMatch[2] : rawTitle;
+                const channelLabel = chMatch ? chMatch[1] : 'YouTube';
                 itemsHtml += `
-                    <a href="${safeLink}" class="desk-yt-item ${isVisited}" data-link="${safeLink}">
-                        <span class="desk-yt-icon" aria-hidden="true">▶</span>
-                        <span class="desk-yt-title">${safeTitle}</span>
+                    <a href="${safeLink}" class="desk-item ${isVisited}" data-link="${safeLink}">
+                        <span class="desk-rank ${idx < 3 ? 'desk-rank-top' : ''}">${rankStr}</span>
+                        <span class="desk-item-title">${escapeHtml(displayTitle)}</span>
+                        <span class="desk-item-source">${escapeHtml(channelLabel)}</span>
                     </a>
                 `;
             });
@@ -450,7 +455,7 @@ document.addEventListener('DOMContentLoaded', () => {
             sidebarHtml += buildYoutubeWidget(ytPosts);
         } else if (currentCategory === '유튜브') {
             sidebarHtml += buildRankWidget('실시간 커뮤니티 베스트', '커뮤니티', commPosts, true);
-            sidebarHtml += buildRankWidget('주요 헤드라인 뉴스', '전체', topNews.slice(0, 6), true);
+            sidebarHtml += buildRankWidget('주요 헤드라인 뉴스', '전체', topNews, true);
         } else {
             sidebarHtml += buildRankWidget('실시간 커뮤니티 베스트', '커뮤니티', commPosts, true);
             sidebarHtml += buildYoutubeWidget(ytPosts);
