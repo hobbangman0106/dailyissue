@@ -165,28 +165,41 @@ body {
 
 .item-meta {
     display: flex;
+    flex-direction: row;
     align-items: center;
-    justify-content: center;
-    width: 56px;
+    justify-content: flex-start;
+    gap: 4px;
     margin-bottom: 0;
     flex-shrink: 0;
 }
 
+.item-badge,
 .cat-badge {
-    display: block;
-    width: 100%;
+    display: inline-block;
+    width: 56px;
     text-align: center;
     font-size: 0.68rem;
-    font-weight: 500;
-    color: var(--text-secondary);
     padding: 2px 4px;
-    border: 1px solid var(--border-color);
     border-radius: 4px;
     letter-spacing: -0.2px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: clip;
     line-height: 1.35;
+    box-sizing: border-box;
+    flex-shrink: 0;
+}
+
+.item-badge {
+    font-weight: 600;
+    color: #fff;
+    border: 1px solid transparent;
+}
+
+.cat-badge {
+    font-weight: 500;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
 }
 
 .item-title {
@@ -290,11 +303,14 @@ body {
     }
 
     .item-meta {
-        width: 48px;
+        width: auto;
+        gap: 3px;
         margin-bottom: 0;
     }
 
+    .item-badge,
     .cat-badge {
+        width: 48px;
         font-size: 0.6rem;
         padding: 2px 3px;
         line-height: 1.3;

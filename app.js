@@ -363,14 +363,18 @@ document.addEventListener('DOMContentLoaded', () => {
         let html = '';
         for (let index = startIdx; index < endIdx; index++) {
             const post = activeDisplayPosts[index];
+            const portalColor = PORTAL_COLORS[post.Portal] || PORTAL_COLORS['default'];
             const isVisited = visitedSet.has(post.Link) ? 'visited-post' : '';
             const safeLink = escapeHtml(post.Link);
             const safeTitle = escapeHtml(post.Title);
+            const displayPortal = post.Portal === 'Google News' ? '구글뉴스' : post.Portal;
+            const safePortal = escapeHtml(displayPortal);
             const safeCat = escapeHtml(post.Category);
 
             html += `
                 <a href="${safeLink}" class="post-list-item ${isVisited}" data-link="${safeLink}">
                     <div class="item-meta">
+                        <span class="item-badge" style="background-color: ${portalColor};">${safePortal}</span>
                         <span class="cat-badge">${safeCat}</span>
                     </div>
                     <h3 class="item-title">${safeTitle}</h3>
