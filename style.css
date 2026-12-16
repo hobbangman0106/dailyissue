@@ -901,41 +901,42 @@ body {
    ========================================================================== */
 @media (min-width: 769px) {
     .app-container {
-        max-width: 1200px;
+        max-width: 960px;
     }
 
     .main-header {
         background: rgba(255, 255, 255, 0.88);
         border-bottom: 1px solid #e4e4e7;
-        padding: 16px 0 0 0;
+        padding: 14px 0 0 0;
     }
 
     .header-content {
-        max-width: 1200px;
-        padding: 0 28px;
-        margin-bottom: 10px;
+        max-width: 960px;
+        padding: 0 20px;
+        margin-bottom: 8px;
     }
 
     .header-actions {
-        right: 28px;
+        right: 20px;
     }
 
     .logo {
-        font-size: 1.5rem;
+        font-size: 1.45rem;
         letter-spacing: -0.6px;
         color: #09090b;
     }
 
-    /* Editorial Monochrome Underline Tabs */
+    /* Editorial Monochrome Underline Tabs (aligned flush with content width) */
     .category-tabs {
-        max-width: 1200px;
-        padding: 0 28px;
-        gap: 4px;
+        max-width: 960px;
+        justify-content: space-between;
+        padding: 0 20px;
+        gap: 2px;
     }
 
     .tab-btn {
-        padding: 10px 14px 11px 14px;
-        font-size: 0.9rem;
+        padding: 9px 10px 10px 10px;
+        font-size: 0.88rem;
         font-weight: 500;
         color: #71717a;
         border-radius: 0;
@@ -957,8 +958,8 @@ body {
     }
 
     .subcategory-tabs {
-        max-width: 1200px;
-        padding: 10px 28px 12px 28px;
+        max-width: 960px;
+        padding: 9px 20px 11px 20px;
         margin-top: 0;
         border-top: 1px solid #f4f4f5;
     }
@@ -970,16 +971,16 @@ body {
     }
 
     .content-area {
-        max-width: 1200px;
-        padding: 24px 28px 60px 28px;
+        max-width: 960px;
+        padding: 20px 20px 60px 20px;
         overflow-x: clip;
     }
 
-    /* 2-Column News Desk */
+    /* 2-Column News Desk (Tight width matching header bar, zero wasted right whitespace) */
     .desk-layout {
         display: flex;
         align-items: flex-start;
-        gap: 36px;
+        gap: 24px;
         width: 100%;
     }
 
@@ -990,8 +991,8 @@ body {
 
     /* Left Main Feed — Clean Monochrome Rows */
     .posts-list-container > a.post-list-item {
-        padding: 11px 8px;
-        gap: 12px;
+        padding: 10px 6px;
+        gap: 10px;
         border-bottom: 1px solid #eceef0;
         border-radius: 6px;
         transition: background-color 0.15s ease, border-color 0.15s ease;
@@ -1015,52 +1016,100 @@ body {
         background-color: #f4f4f5 !important;
         color: #52525b !important;
         border: 1px solid #e4e4e7 !important;
-        font-size: 0.67rem;
+        font-size: 0.66rem;
         font-weight: 600;
-        width: 56px;
+        width: 54px;
         padding: 2px 4px;
         border-radius: 4px;
         transition: border-color 0.15s ease, color 0.15s ease;
     }
 
     .item-title {
-        font-size: 0.96rem;
+        font-size: 0.94rem;
         font-weight: 500;
         color: #18181b;
         letter-spacing: -0.35px;
         text-overflow: ellipsis;
     }
 
-    /* Right Sticky Sidebar (340px) */
+    /* Compact Native Ad Banner proportions inside 590px left column */
+    .native-ad-card {
+        min-height: 112px;
+        padding: 13px 16px;
+        gap: 14px;
+    }
+
+    .native-ad-thumb-wide {
+        width: 148px;
+        height: 84px;
+    }
+
+    .native-ad-thumb-book {
+        width: 60px;
+        height: 88px;
+    }
+
+    .native-ad-title {
+        font-size: 1.02rem;
+    }
+
+    .native-ad-desc {
+        font-size: 0.78rem;
+    }
+
+    .native-ad-btn {
+        font-size: 0.75rem;
+        padding: 6px 11px;
+    }
+
+    /* Right Sticky Sidebar (306px, compact + scrollable if viewport is short) */
     .pc-sidebar {
         display: flex;
         flex-direction: column;
-        gap: 20px;
-        width: 340px;
+        gap: 14px;
+        width: 306px;
         flex-shrink: 0;
         position: sticky;
-        top: 112px;
+        top: 106px;
         align-self: flex-start;
+        max-height: calc(100vh - 118px);
+        overflow-y: auto;
+        padding-bottom: 10px;
+        scrollbar-width: thin;
+        scrollbar-color: #d4d4d8 transparent;
+    }
+
+    .pc-sidebar::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .pc-sidebar::-webkit-scrollbar-thumb {
+        background: #d4d4d8;
+        border-radius: 4px;
+    }
+
+    .pc-sidebar::-webkit-scrollbar-track {
+        background: transparent;
     }
 
     .desk-widget {
         background: #fafafa;
         border: 1px solid #e4e4e7;
-        border-radius: 12px;
-        padding: 16px 18px 14px 18px;
+        border-radius: 10px;
+        padding: 13px 15px 11px 15px;
     }
 
     .desk-widget-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding-bottom: 10px;
-        margin-bottom: 8px;
+        padding-bottom: 8px;
+        margin-bottom: 4px;
         border-bottom: 1.5px solid #18181b;
     }
 
     .desk-widget-title {
-        font-size: 0.9rem;
+        font-size: 0.86rem;
         font-weight: 700;
         color: #09090b;
         letter-spacing: -0.3px;
@@ -1070,7 +1119,7 @@ body {
         background: transparent;
         border: none;
         padding: 2px 4px;
-        font-size: 0.75rem;
+        font-size: 0.72rem;
         font-weight: 500;
         color: #71717a;
         cursor: pointer;
@@ -1089,8 +1138,8 @@ body {
     .desk-item {
         display: flex;
         align-items: center;
-        gap: 9px;
-        padding: 8px 2px;
+        gap: 8px;
+        padding: 6px 2px;
         text-decoration: none;
         border-bottom: 1px solid #eceef0;
         transition: color 0.15s ease;
@@ -1102,9 +1151,9 @@ body {
     }
 
     .desk-rank {
-        width: 20px;
+        width: 18px;
         flex-shrink: 0;
-        font-size: 0.78rem;
+        font-size: 0.75rem;
         font-weight: 700;
         color: #a1a1aa;
         font-variant-numeric: tabular-nums;
@@ -1117,7 +1166,7 @@ body {
     .desk-item-title {
         flex: 1;
         min-width: 0;
-        font-size: 0.84rem;
+        font-size: 0.81rem;
         font-weight: 500;
         color: #27272a;
         letter-spacing: -0.3px;
@@ -1138,7 +1187,7 @@ body {
 
     .desk-item-source {
         flex-shrink: 0;
-        font-size: 0.68rem;
+        font-size: 0.66rem;
         font-weight: 500;
         color: #8b8f96;
         white-space: nowrap;
@@ -1146,9 +1195,9 @@ body {
 
     .desk-yt-item {
         display: flex;
-        align-items: flex-start;
-        gap: 8px;
-        padding: 8px 2px;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 2px;
         text-decoration: none;
         border-bottom: 1px solid #eceef0;
     }
@@ -1160,24 +1209,21 @@ body {
 
     .desk-yt-icon {
         flex-shrink: 0;
-        margin-top: 2px;
-        font-size: 0.62rem;
+        font-size: 0.58rem;
         color: #71717a;
     }
 
     .desk-yt-title {
         flex: 1;
         min-width: 0;
-        font-size: 0.83rem;
+        font-size: 0.81rem;
         font-weight: 500;
         color: #27272a;
-        line-height: 1.4;
+        line-height: 1.35;
         letter-spacing: -0.3px;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
+        white-space: nowrap;
         overflow: hidden;
-        word-break: keep-all;
+        text-overflow: ellipsis;
     }
 
     .desk-yt-item:hover .desk-yt-title {
