@@ -884,3 +884,238 @@ body {
     color: var(--text-secondary);
     font-size: 0.95rem;
 }
+
+/* Base containers for Hero + 2-Column Grid (Mobile stays 100% single-line column) */
+.hero-grid,
+.posts-grid {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+.hero-rank,
+.hero-cat {
+    display: none;
+}
+
+/* ==========================================================================
+   PC Editorial Layout (Option D: TOP 3 Headline Cards + 2-Column Monochrome Grid)
+   Mobile (<= 768px) remains completely untouched above.
+   ========================================================================== */
+@media (min-width: 769px) {
+    .app-container {
+        max-width: 1200px;
+    }
+
+    .main-header {
+        background: rgba(255, 255, 255, 0.88);
+        border-bottom: 1px solid #e4e4e7;
+        padding: 16px 0 0 0;
+    }
+
+    .header-content {
+        max-width: 1200px;
+        padding: 0 28px;
+        margin-bottom: 10px;
+    }
+
+    .header-actions {
+        right: 28px;
+    }
+
+    .logo {
+        font-size: 1.5rem;
+        letter-spacing: -0.6px;
+        color: #09090b;
+    }
+
+    /* Editorial Monochrome Underline Tabs */
+    .category-tabs {
+        max-width: 1200px;
+        padding: 0 28px;
+        gap: 4px;
+    }
+
+    .tab-btn {
+        padding: 10px 14px 11px 14px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: #71717a;
+        border-radius: 0;
+        border-bottom: 2px solid transparent;
+        background: transparent;
+    }
+
+    .tab-btn:hover {
+        color: #09090b;
+        background: transparent;
+    }
+
+    .tab-btn.active {
+        background: transparent;
+        color: #09090b;
+        font-weight: 700;
+        box-shadow: none;
+        border-bottom-color: #09090b;
+    }
+
+    .subcategory-tabs {
+        max-width: 1200px;
+        padding: 10px 28px 12px 28px;
+        margin-top: 0;
+        border-top: 1px solid #f4f4f5;
+    }
+
+    .subcategory-tab.active {
+        background: #18181b;
+        color: #ffffff;
+        border-color: #18181b;
+    }
+
+    .content-area {
+        max-width: 1200px;
+        padding: 24px 28px 60px 28px;
+    }
+
+    /* Monochrome Source Badges on PC (Clean Newspaper Palette) */
+    .item-badge {
+        background-color: #f4f4f5 !important;
+        color: #52525b !important;
+        border: 1px solid #e4e4e7 !important;
+        font-size: 0.66rem;
+        font-weight: 600;
+        width: 54px;
+        padding: 2px 4px;
+        border-radius: 4px;
+        transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    /* TOP 3 Headline Cards */
+    .hero-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+        padding-bottom: 24px;
+        margin-bottom: 14px;
+        border-bottom: 1.5px solid #18181b;
+    }
+
+    a.post-list-item.hero-card {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: space-between;
+        gap: 14px;
+        min-height: 138px;
+        padding: 20px 22px;
+        background: #fafafa;
+        border: 1px solid #e4e4e7;
+        border-radius: 10px;
+        transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    a.post-list-item.hero-card:hover {
+        background: #ffffff;
+        border-color: #18181b;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    a.post-list-item.hero-card:hover .item-badge {
+        border-color: #d4d4d8 !important;
+        color: #18181b !important;
+    }
+
+    a.post-list-item.hero-card .item-meta {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    a.post-list-item.hero-card .hero-rank {
+        display: inline-block;
+        font-size: 0.86rem;
+        font-weight: 800;
+        color: #18181b;
+        letter-spacing: -0.3px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    a.post-list-item.hero-card .hero-cat {
+        display: inline-block;
+        margin-left: auto;
+        font-size: 0.72rem;
+        font-weight: 500;
+        color: #71717a;
+        white-space: nowrap;
+    }
+
+    a.post-list-item.hero-card .item-title {
+        flex: 0 1 auto;
+        font-size: 1.04rem;
+        font-weight: 600;
+        line-height: 1.5;
+        color: #111111;
+        letter-spacing: -0.4px;
+        white-space: normal;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        word-break: keep-all;
+    }
+
+    a.post-list-item.hero-card:hover .item-title {
+        color: #000000;
+    }
+
+    a.post-list-item.hero-card.visited-post .item-title {
+        color: #a1a1aa;
+    }
+
+    /* 2-Column Newspaper Article Grid */
+    .posts-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 36px;
+        row-gap: 0;
+        align-items: stretch;
+    }
+
+    .posts-grid a.post-list-item {
+        padding: 11px 6px;
+        gap: 10px;
+        border-bottom: 1px solid #eceef0;
+        border-radius: 4px;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .posts-grid a.post-list-item:hover {
+        background-color: #f8f9fa;
+        border-bottom-color: #d4d4d8;
+    }
+
+    .posts-grid a.post-list-item:hover .item-title {
+        color: #000000;
+    }
+
+    .posts-grid a.post-list-item:hover .item-badge {
+        border-color: #d4d4d8 !important;
+        color: #18181b !important;
+    }
+
+    .posts-grid .item-title {
+        font-size: 0.93rem;
+        font-weight: 500;
+        color: #18181b;
+        letter-spacing: -0.35px;
+        text-overflow: ellipsis;
+    }
+
+    .posts-grid .ad-container {
+        grid-column: 1 / -1;
+        border-bottom: 1px solid #eceef0;
+    }
+}

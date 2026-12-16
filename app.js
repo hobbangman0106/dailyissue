@@ -352,12 +352,41 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Progressive Rendering (Infinite Scroll) State
+    const HERO_COUNT = 3;
     const BATCH_SIZE = 40;
     const AD_TYPES = ['coupang', 'tteoksangsa', 'kyobo'];
     let activeDisplayPosts = [];
     let renderedCount = 0;
     let lastAdType = null;
     let scrollObserver = null;
+
+    function buildHeroHtml(count, visitedSet) {
+        let html = '<section class="hero-grid" aria-label="주요 헤드라인">';
+        for (let index = 0; index < count; index++) {
+            const post = activeDisplayPosts[index];
+            const portalColor = PORTAL_COLORS[post.Portal] || PORTAL_COLORS['default'];
+            const isVisited = visitedSet.has(post.Link) ? 'visited-post' : '';
+            const safeLink = escapeHtml(post.Link);
+            const safeTitle = escapeHtml(post.Title);
+            const displayPortal = post.Portal === 'Google News' ? '구글뉴스' : post.Portal;
+            const safePortal = escapeHtml(displayPortal);
+            const safeCat = escapeHtml(post.Category);
+            const rankStr = String(index + 1).padStart(2, '0');
+
+            html += `
+                <a href="${safeLink}" class="post-list-item hero-card ${isVisited}" data-link="${safeLink}">
+                    <div class="item-meta">
+                        <span class="hero-rank">${rankStr}</span>
+                        <span class="item-badge" style="background-color: ${portalColor};">${safePortal}</span>
+                        <span class="hero-cat">${safeCat}</span>
+                    </div>
+                    <h3 class="item-title">${safeTitle}</h3>
+                </a>
+            `;
+        }
+        html += '</section>';
+        return html;
+    }
 
     function buildBatchHtml(startIdx, endIdx, visitedSet, adWidth) {
         let html = '';
@@ -379,8 +408,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 </a>
             `;
 
-            // Insert random banner every 20 posts (쿠팡 / 떡상사 유튜브 / 교보문고 기질육아)
-            if ((index + 1) % 20 === 0) {
+            // Insert random banner every 20 grid items (keeps 2-column PC rows perfectly even)
+            const gridOrder = index - HERO_COUNT + 1;
+            if (gridOrder > 0 && gridOrder % 20 === 0) {
                 const pool = lastAdType ? AD_TYPES.filter(t => t !== lastAdType) : AD_TYPES;
                 const pickedAd = pool[Math.floor(Math.random() * pool.length)];
                 lastAdType = pickedAd;
@@ -445,8 +475,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!postsList || renderedCount >= activeDisplayPosts.length) return;
 
         const visitedSet = new Set(JSON.parse(localStorage.getItem('visited_news') || '[]'));
-        const listWidth = postsList.clientWidth || 0;
-        const adWidth = listWidth > 0 ? listWidth : (window.innerWidth < 768 ? Math.max(window.innerWidth - 20, 300) : 860);
+        const gridEl = document.getElementById('posts-grid') || postsList;
+        const listWidth = gridEl.clientWidth || postsList.clientWidth || 0;
+        const adWidth = listWidth > 0 ? listWidth : (window.innerWidth < 768 ? Math.max(window.innerWidth - 20, 300) : 1140);
 
         const nextEnd = Math.min(renderedCount + count, activeDisplayPosts.length);
         const batchHtml = buildBatchHtml(renderedCount, nextEnd, visitedSet, adWidth);
@@ -455,7 +486,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (sentinel) {
             sentinel.insertAdjacentHTML('beforebegin', batchHtml);
         } else {
-            postsList.insertAdjacentHTML('beforeend', batchHtml);
+            gridEl.insertAdjacentHTML('beforeend', batchHtml);
         }
 
         renderedCount = nextEnd;
@@ -489,7 +520,7 @@ document.addEventListener('DOMContentLoaded', () => {
         renderedCount = 0;
         lastAdType = null;
 
-        let initialCount = BATCH_SIZE;
+        let initialCount = HERO_COUNT + BATCH_SIZE;
         if (navType === 'back_forward') {
             const savedCount = parseInt(sessionStorage.getItem('prev_rendered_count') || '0', 10);
             if (savedCount > initialCount) {
@@ -499,13 +530,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const visitedSet = new Set(JSON.parse(localStorage.getItem('visited_news') || '[]'));
         const listWidth = postsList.clientWidth || 0;
-        const adWidth = listWidth > 0 ? listWidth : (window.innerWidth < 768 ? Math.max(window.innerWidth - 20, 300) : 860);
+        const adWidth = listWidth > 0 ? listWidth : (window.innerWidth < 768 ? Math.max(window.innerWidth - 20, 300) : 1140);
 
+        const heroEnd = Math.min(HERO_COUNT, activeDisplayPosts.length);
         const firstEnd = Math.min(initialCount, activeDisplayPosts.length);
-        const initialHtml = buildBatchHtml(0, firstEnd, visitedSet, adWidth);
+        const heroHtml = buildHeroHtml(heroEnd, visitedSet);
+        const gridHtml = firstEnd > heroEnd ? buildBatchHtml(heroEnd, firstEnd, visitedSet, adWidth) : '';
         renderedCount = firstEnd;
 
-        postsList.innerHTML = initialHtml + (renderedCount < activeDisplayPosts.length ? '<div id="scroll-sentinel" style="height: 1px;"></div>' : '');
+        const sentinelHtml = renderedCount < activeDisplayPosts.length
+            ? '<div id="scroll-sentinel" style="height: 1px; grid-column: 1 / -1;"></div>'
+            : '';
+
+        postsList.innerHTML = `${heroHtml}<div class="posts-grid" id="posts-grid">${gridHtml}${sentinelHtml}</div>`;
 
         if (renderedCount < activeDisplayPosts.length) {
             const sentinel = document.getElementById('scroll-sentinel');
