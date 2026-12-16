@@ -118,9 +118,9 @@ body {
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
 }
 
-/* Posts List (Editorial Style) */
+/* Posts List (Compact Editorial Style) */
 .content-area {
-    padding: 40px 20px 60px 20px;
+    padding: 16px 20px 50px 20px;
     max-width: 900px;
     width: 100%;
     margin: 0 auto;
@@ -133,11 +133,11 @@ body {
     flex-direction: column;
 }
 
-/* Modern List Item Design */
+/* Compact List Item Design */
 .post-list-item {
     display: flex;
     flex-direction: column;
-    padding: 24px 0;
+    padding: 12px 0;
     text-decoration: none;
     border-bottom: 1px solid var(--border-color);
     transition: var(--transition);
@@ -160,36 +160,36 @@ body {
 .item-meta {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 8px;
+    gap: 6px;
+    margin-bottom: 4px;
 }
 
 .item-badge {
-    font-size: 0.75rem;
-    font-weight: 700;
+    font-size: 0.68rem;
+    font-weight: 600;
     color: #fff;
-    padding: 2px 8px;
+    padding: 1px 6px;
     border-radius: 4px;
-    letter-spacing: 0.3px;
+    letter-spacing: 0.2px;
 }
 
 .cat-badge {
-    font-size: 0.75rem;
-    font-weight: 600;
+    font-size: 0.68rem;
+    font-weight: 500;
     color: var(--text-secondary);
-    padding: 1px 6px;
+    padding: 1px 5px;
     border: 1px solid var(--border-color);
     border-radius: 4px;
-    letter-spacing: 0.3px;
+    letter-spacing: 0.2px;
 }
 
 .item-title {
-    font-size: 1.3rem;
-    font-weight: 700;
+    font-size: 1.02rem;
+    font-weight: 500;
     color: var(--text-primary);
-    line-height: 1.4;
+    line-height: 1.38;
     transition: color 0.2s ease, opacity 0.2s ease;
-    letter-spacing: -0.5px;
+    letter-spacing: -0.35px;
     word-break: keep-all;
 }
 
@@ -266,28 +266,29 @@ body {
         flex-shrink: 0;
     }
 
-    /* Compact List Items for Mobile (10-15 per screen) */
+    /* Compact List Items for Mobile (12-16 per screen) */
     .content-area {
-        padding: 15px 10px 40px 10px;
+        padding: 10px 10px 36px 10px;
     }
 
     .post-list-item {
-        padding: 12px 0; /* Drastically reduce padding */
+        padding: 9px 0;
     }
 
     .item-meta {
-        margin-bottom: 4px; /* Reduce gap between meta and title */
-        gap: 6px;
+        margin-bottom: 3px;
+        gap: 5px;
     }
 
     .item-badge, .cat-badge {
-        font-size: 0.6rem; /* Smaller badges */
+        font-size: 0.6rem;
         padding: 1px 5px;
     }
 
     .item-title {
-        font-size: 0.95rem; /* Smaller font to fit more */
-        line-height: 1.35;
+        font-size: 0.88rem;
+        font-weight: 500;
+        line-height: 1.34;
         letter-spacing: -0.3px;
     }
 }
