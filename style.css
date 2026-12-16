@@ -173,14 +173,16 @@ body {
     flex-shrink: 0;
 }
 
-.item-badge,
-.cat-badge {
+.item-badge {
     display: inline-block;
     width: 56px;
     text-align: center;
     font-size: 0.68rem;
+    font-weight: 600;
+    color: #fff;
     padding: 2px 4px;
     border-radius: 4px;
+    border: 1px solid transparent;
     letter-spacing: -0.2px;
     white-space: nowrap;
     overflow: hidden;
@@ -188,18 +190,6 @@ body {
     line-height: 1.35;
     box-sizing: border-box;
     flex-shrink: 0;
-}
-
-.item-badge {
-    font-weight: 600;
-    color: #fff;
-    border: 1px solid transparent;
-}
-
-.cat-badge {
-    font-weight: 500;
-    color: var(--text-secondary);
-    border: 1px solid var(--border-color);
 }
 
 .item-title {
@@ -308,8 +298,7 @@ body {
         margin-bottom: 0;
     }
 
-    .item-badge,
-    .cat-badge {
+    .item-badge {
         width: 48px;
         font-size: 0.6rem;
         padding: 2px 3px;
