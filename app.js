@@ -373,12 +373,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
             html += `
                 <a href="${safeLink}" class="post-list-item ${isVisited}" data-link="${safeLink}">
-                    <h3 class="item-title">${safeTitle}</h3>
                     <div class="item-meta">
                         <span class="item-badge" style="background-color: ${portalColor};">${safePortal}</span>
                         <span class="cat-badge">${safeCat}</span>
                         ${safeSub ? `<span class="cat-badge item-subcat">${safeSub}</span>` : ''}
                     </div>
+                    <h3 class="item-title">${safeTitle}</h3>
                 </a>
             `;
 
