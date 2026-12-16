@@ -367,7 +367,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const isVisited = visitedSet.has(post.Link) ? 'visited-post' : '';
             const safeLink = escapeHtml(post.Link);
             const safeTitle = escapeHtml(post.Title);
-            const safePortal = escapeHtml(post.Portal);
+            const displayPortal = post.Portal === 'Google News' ? '구글뉴스' : post.Portal;
+            const safePortal = escapeHtml(displayPortal);
             const safeCat = escapeHtml(post.Category);
 
             html += `

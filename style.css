@@ -139,8 +139,8 @@ body {
     flex-direction: row;
     align-items: center;
     justify-content: flex-start;
-    gap: 10px;
-    padding: 10px 0;
+    gap: 12px;
+    padding: 8px 0;
     min-width: 0;
     max-width: 100%;
     overflow: hidden;
@@ -165,34 +165,46 @@ body {
 
 .item-meta {
     display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 4px;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 2px;
+    width: 54px;
     margin-bottom: 0;
     flex-shrink: 0;
 }
 
 .item-badge {
-    font-size: 0.64rem;
+    display: block;
+    width: 100%;
+    text-align: center;
+    font-size: 0.58rem;
     font-weight: 600;
     color: #fff;
-    padding: 1px 6px;
+    padding: 1px 3px;
     border-radius: 3px;
-    letter-spacing: 0.1px;
+    letter-spacing: -0.2px;
     white-space: nowrap;
-    line-height: 1.45;
+    overflow: hidden;
+    text-overflow: clip;
+    line-height: 1.35;
 }
 
 .cat-badge {
-    font-size: 0.64rem;
+    display: block;
+    width: 100%;
+    text-align: center;
+    font-size: 0.56rem;
     font-weight: 500;
     color: var(--text-secondary);
-    padding: 1px 5px;
+    padding: 1px 3px;
     border: 1px solid var(--border-color);
     border-radius: 3px;
-    letter-spacing: 0.1px;
+    letter-spacing: -0.2px;
     white-space: nowrap;
-    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: clip;
+    line-height: 1.3;
 }
 
 .item-title {
@@ -288,26 +300,33 @@ body {
     }
 
     .post-list-item {
-        padding: 8px 0;
-        gap: 6px;
+        padding: 7px 0;
+        gap: 8px;
         min-width: 0;
         max-width: 100%;
         overflow: hidden;
     }
 
     .item-meta {
+        width: 44px;
         margin-bottom: 0;
-        gap: 3px;
+        gap: 2px;
     }
 
-    .item-badge, .cat-badge {
-        font-size: 0.56rem;
-        padding: 1px 4px;
-        line-height: 1.35;
+    .item-badge {
+        font-size: 0.52rem;
+        padding: 1px 2px;
+        line-height: 1.3;
+    }
+
+    .cat-badge {
+        font-size: 0.5rem;
+        padding: 1px 2px;
+        line-height: 1.25;
     }
 
     .item-title {
-        font-size: 0.85rem;
+        font-size: 0.86rem;
         font-weight: 500;
         line-height: 1.3;
         letter-spacing: -0.3px;
