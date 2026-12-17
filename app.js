@@ -399,7 +399,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const isVisited = visitedSet.has(p.Link) ? 'visited-post' : '';
                 const safeLink = escapeHtml(p.Link);
                 const safeTitle = escapeHtml(p.Title);
-                const portalLabel = escapeHtml(p.Portal === 'Google News' ? '구글' : p.Portal);
+                const portalLabel = escapeHtml(p.Portal === 'Google News' ? '구글' : p.Portal === 'YouTube' ? '유튜브' : p.Portal);
                 itemsHtml += `
                     <a href="${safeLink}" class="desk-item ${isVisited}" data-link="${safeLink}">
                         <span class="desk-rank ${idx < 3 ? 'desk-rank-top' : ''}">${rankStr}</span>
@@ -429,7 +429,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const rawTitle = p.Title || '';
                 const chMatch = rawTitle.match(/^\[([^\]]+)\]\s*(.*)$/);
                 const displayTitle = chMatch ? chMatch[2] : rawTitle;
-                const channelLabel = chMatch ? chMatch[1] : 'YouTube';
+                const channelLabel = chMatch ? chMatch[1] : '유튜브';
                 itemsHtml += `
                     <a href="${safeLink}" class="desk-item ${isVisited}" data-link="${safeLink}">
                         <span class="desk-rank ${idx < 3 ? 'desk-rank-top' : ''}">${rankStr}</span>
@@ -471,7 +471,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const isVisited = visitedSet.has(post.Link) ? 'visited-post' : '';
             const safeLink = escapeHtml(post.Link);
             const safeTitle = escapeHtml(post.Title);
-            const displayPortal = post.Portal === 'Google News' ? '구글뉴스' : post.Portal;
+            const displayPortal = post.Portal === 'Google News' ? '구글' : post.Portal === 'YouTube' ? '유튜브' : post.Portal;
             const safePortal = escapeHtml(displayPortal);
 
             html += `
