@@ -973,7 +973,7 @@ body {
 
     .content-area {
         max-width: 960px;
-        padding: 20px 20px 60px 20px;
+        padding: 12px 20px 60px 20px;
         overflow-x: clip;
     }
 
@@ -1063,18 +1063,18 @@ body {
         padding: 6px 11px;
     }
 
-    /* Right Sticky Sidebar (306px, exact 5:5 split fitting all 10 items cleanly to viewport bottom) */
+    /* Right Sticky Sidebar (306px, exact 5:5 split with bottom border cleanly visible) */
     .pc-sidebar {
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 10px;
         width: 306px;
         flex-shrink: 0;
         position: sticky;
-        top: 102px;
+        top: 108px;
         align-self: flex-start;
-        height: calc(100vh - 116px);
-        max-height: calc(100vh - 116px);
+        height: calc(100vh - 128px);
+        max-height: calc(100vh - 128px);
         overflow: hidden;
     }
 
@@ -1086,7 +1086,7 @@ body {
         background: #fafafa;
         border: 1px solid #e4e4e7;
         border-radius: 10px;
-        padding: 12px 14px 10px 15px;
+        padding: 10px 14px 8px 15px;
         overflow: hidden;
     }
 
@@ -1095,7 +1095,7 @@ body {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding-bottom: 7px;
+        padding-bottom: 6px;
         margin-bottom: 2px;
         border-bottom: 1.5px solid #18181b;
     }
@@ -1151,7 +1151,7 @@ body {
         display: flex;
         align-items: center;
         gap: 8px;
-        padding: 5px 2px;
+        padding: 4px 2px;
         text-decoration: none;
         border-bottom: 1px solid #f1f2f4;
         transition: color 0.15s ease;
