@@ -15,23 +15,35 @@ const httpsAgent = new https.Agent({ rejectUnauthorized: false });
 // Categories including YouTube and Community Best
 const CATEGORIES = ['전체', '경제', '사회', '정치', '생활/건강', '세계', 'IT/과학', '연예', '스포츠', '칼럼', '유튜브', '커뮤니티'];
 
-// IssueLink-style 14 major Korean communities (3h adjusted popularity aggregation)
+// IssueLink-style 14 major Korean communities (3h adjusted popularity aggregation, 2x volume with page 1+2)
 const COMMUNITY_TASKS = [
     { id: 'humoruniv', portal: '웃대', url: 'http://web.humoruniv.com/board/humor/list.html?table=pds', enc: 'utf-8' },
+    { id: 'humoruniv', portal: '웃대', url: 'http://web.humoruniv.com/board/humor/list.html?table=pds&pg=1', enc: 'utf-8' },
     { id: 'ppomppu_hot', portal: '뽐뿌', url: 'https://www.ppomppu.co.kr/hot.php?category=2', enc: 'euc-kr' },
+    { id: 'ppomppu_hot', portal: '뽐뿌', url: 'https://www.ppomppu.co.kr/hot.php?category=2&page=2', enc: 'euc-kr' },
     { id: 'todayhumor_best', portal: '오유', url: 'http://www.todayhumor.co.kr/board/list.php?table=bestofbest', enc: 'utf-8' },
     { id: 'todayhumor_data', portal: '오유', url: 'http://www.todayhumor.co.kr/board/list.php?table=humordata', enc: 'utf-8' },
     { id: 'ygosu', portal: '와고', url: 'https://ygosu.com/community/yeobgi', enc: 'utf-8' },
+    { id: 'ygosu', portal: '와고', url: 'https://ygosu.com/community/yeobgi?page=2', enc: 'utf-8' },
     { id: 'bobae', portal: '보배', url: 'https://www.bobaedream.co.kr/list?code=best', enc: 'utf-8' },
+    { id: 'bobae', portal: '보배', url: 'https://www.bobaedream.co.kr/list?code=best&page=2', enc: 'utf-8' },
     { id: 'slr', portal: 'SLR', url: 'https://www.slrclub.com/bbs/zboard.php?id=best_article', enc: 'utf-8' },
+    { id: 'slr', portal: 'SLR', url: 'https://www.slrclub.com/bbs/zboard.php?id=best_article&page=2', enc: 'utf-8' },
     { id: 'ruliweb', portal: '루리', url: 'https://bbs.ruliweb.com/best/humor_only', enc: 'utf-8' },
+    { id: 'ruliweb', portal: '루리', url: 'https://bbs.ruliweb.com/best/humor_only?page=2', enc: 'utf-8' },
     { id: 'mlbpark', portal: '엠팍', url: 'https://mlbpark.donga.com/mp/b.php?b=bullpen&m=list', enc: 'utf-8' },
     { id: 'instiz', portal: '인티', url: 'https://www.instiz.net/pt', enc: 'utf-8' },
+    { id: 'instiz', portal: '인티', url: 'https://www.instiz.net/pt?page=2', enc: 'utf-8' },
     { id: 'etoland', portal: '이토', url: 'https://www.etoland.co.kr/b/etohumor07', enc: 'utf-8' },
+    { id: 'etoland', portal: '이토', url: 'https://www.etoland.co.kr/b/etohumor07/list?page=2', enc: 'utf-8' },
     { id: '82cook', portal: '82쿡', url: 'https://www.82cook.com/entiz/enti.php?bn=15', enc: 'utf-8' },
+    { id: '82cook', portal: '82쿡', url: 'https://www.82cook.com/entiz/enti.php?bn=15&page=2', enc: 'utf-8' },
     { id: 'clien', portal: '클량', url: 'https://www.clien.net/service/group/clien_all?&od=T33', enc: 'utf-8' },
+    { id: 'clien', portal: '클량', url: 'https://www.clien.net/service/group/clien_all?&od=T33&po=1', enc: 'utf-8' },
     { id: 'inven', portal: '인벤', url: 'https://www.inven.co.kr/board/webzine/2097?my=chu', enc: 'utf-8' },
+    { id: 'inven', portal: '인벤', url: 'https://www.inven.co.kr/board/webzine/2097?my=chu&p=2', enc: 'utf-8' },
     { id: 'fmkorea', portal: '펨코', url: 'https://www.fmkorea.com/best', enc: 'utf-8' },
+    { id: 'fmkorea', portal: '펨코', url: 'https://www.fmkorea.com/index.php?mid=best&page=2', enc: 'utf-8' },
 ];
 
 const TASKS = [
@@ -1296,24 +1308,24 @@ function rankCommunitiesIssueLinkAdj(rawPosts, now) {
             return { ...p, _ageMs: ageMs, _metric: metric };
         });
 
-        // Select 3-hour window first; gently widen only if fewer than 4 posts in 3h
+        // Select 3-hour window first; gently widen if fewer than 12 posts in 3h (2x volume)
         let candidates = enriched.filter(p => p._ageMs <= THREE_HOURS);
-        if (candidates.length < 4) {
+        if (candidates.length < 12) {
             candidates = enriched.filter(p => p._ageMs <= SIX_HOURS);
         }
-        if (candidates.length < 4) {
+        if (candidates.length < 12) {
             candidates = enriched.filter(p => p._ageMs <= TWELVE_HOURS);
         }
-        if (candidates.length < 4) {
+        if (candidates.length < 12) {
             candidates = enriched.filter(p => p._ageMs <= TWENTY_FOUR_HOURS);
         }
         if (candidates.length === 0) {
             candidates = enriched;
         }
 
-        // Sort within site by metric desc and keep top 12 per community
+        // Sort within site by metric desc and keep top 25 per community (2x previous 12)
         candidates.sort((a, b) => b._metric - a._metric || (b.Comments || 0) - (a.Comments || 0));
-        const topSitePosts = candidates.slice(0, 12);
+        const topSitePosts = candidates.slice(0, 25);
 
         const maxMetric = Math.max(...topSitePosts.map(p => p._metric), 1);
 
@@ -1377,6 +1389,8 @@ async function scrapeCommunities(now) {
         } catch (e) {}
     }
 
+    const scrapedByPortal = {};
+
     await Promise.all(COMMUNITY_TASKS.map(async (task) => {
         try {
             const res = await axios.get(task.url, {
@@ -1395,23 +1409,27 @@ async function scrapeCommunities(now) {
             const parsed = parseCommunity(task, $, now);
             console.log(`  [커뮤니티] ${task.portal} (${task.id}): ${parsed.length} posts`);
             if (parsed.length > 0) {
-                rawPosts.push(...parsed);
-            } else {
-                const cached = cachedCommunityPosts.filter(p => p.Portal === task.portal);
-                if (cached.length > 0) {
-                    console.log(`    -> Recovered ${cached.length} cached posts for ${task.portal}`);
-                    rawPosts.push(...cached);
-                }
+                if (!scrapedByPortal[task.portal]) scrapedByPortal[task.portal] = [];
+                scrapedByPortal[task.portal].push(...parsed);
             }
         } catch (err) {
             console.error(`  [커뮤니티] Failed ${task.portal} (${task.id}): ${err.message}`);
-            const cached = cachedCommunityPosts.filter(p => p.Portal === task.portal);
+        }
+    }));
+
+    const allPortals = [...new Set(COMMUNITY_TASKS.map(t => t.portal))];
+    for (const portal of allPortals) {
+        const fresh = scrapedByPortal[portal] || [];
+        if (fresh.length > 0) {
+            rawPosts.push(...fresh);
+        } else {
+            const cached = cachedCommunityPosts.filter(p => p.Portal === portal);
             if (cached.length > 0) {
-                console.log(`    -> Recovered ${cached.length} cached posts for ${task.portal}`);
+                console.log(`    -> Recovered ${cached.length} cached posts for ${portal}`);
                 rawPosts.push(...cached);
             }
         }
-    }));
+    }
 
     const ranked = rankCommunitiesIssueLinkAdj(rawPosts, now);
     console.log(`  [커뮤니티] Total ranked posts (3h/adj): ${ranked.length}`);
@@ -1568,14 +1586,110 @@ async function scrape() {
     // Calculate ranking scores based on portal rank, cross-portal hot topics, and time decay
     calculateRankingScores(newsList, youtubeList, now);
 
+function normalizeTitleForDedupe(title) {
+    return String(title || '')
+        .replace(/\s*-\s*[가-힣a-zA-Z0-9\s·&]{2,20}$/, '')
+        .replace(/\[[^\]]*\]|\([^)]*\)|【[^】]*】|「[^」]*」/g, ' ')
+        .replace(/[^가-힣a-zA-Z0-9]/g, '')
+        .toLowerCase();
+}
+
+function extractDedupeTokens(title) {
+    const cleaned = String(title || '')
+        .replace(/\s*-\s*[가-힣a-zA-Z0-9\s·&]{2,20}$/, '')
+        .replace(/\[[^\]]*\]|\([^)]*\)|【[^】]*】|「[^」]*」/g, ' ');
+    const words = cleaned.match(/[가-힣]{2,}|[a-zA-Z0-9]{2,}/g) || [];
+    return new Set(words.map(w => w.toLowerCase()));
+}
+
+function isDuplicatePost(cand, existing) {
+    if (cand.linkKey && existing.linkKey && cand.linkKey === existing.linkKey) return true;
+    if (!cand.norm || !existing.norm) return false;
+    if (cand.norm === existing.norm) return true;
+    if (cand.norm.length >= 12 && existing.norm.length >= 12) {
+        if (cand.norm.includes(existing.norm) || existing.norm.includes(cand.norm)) return true;
+    }
+    if (cand.tokens.size >= 3 && existing.tokens.size >= 3) {
+        let inter = 0;
+        for (const t of cand.tokens) {
+            if (existing.tokens.has(t)) inter++;
+        }
+        const union = cand.tokens.size + existing.tokens.size - inter;
+        const jaccard = union > 0 ? inter / union : 0;
+        const overlap = inter / Math.min(cand.tokens.size, existing.tokens.size);
+        if (jaccard >= 0.58 || (inter >= 4 && overlap >= 0.72)) return true;
+    }
+    return false;
+}
+
+function buildDedupeMeta(post) {
+    return {
+        linkKey: String(post.Link || '').split('#')[0].replace(/\/$/, ''),
+        norm: normalizeTitleForDedupe(post.Title),
+        tokens: extractDedupeTokens(post.Title)
+    };
+}
+
+function dedupePosts(posts) {
+    const kept = [];
+    const seen = [];
+    for (const p of posts) {
+        const meta = buildDedupeMeta(p);
+        if (seen.some(s => isDuplicatePost(meta, s))) continue;
+        kept.push(p);
+        seen.push(meta);
+    }
+    return kept;
+}
+
     // Sort individual categories by Score descending
     for (const cat of CATEGORIES) {
         if (cat === '전체' || cat === '커뮤니티') continue;
         results[cat].sort((a, b) => {
             if ((b.Score || 0) !== (a.Score || 0)) return (b.Score || 0) - (a.Score || 0);
+            const aDirect = a.Portal === 'Google News' ? 0 : 1;
+            const bDirect = b.Portal === 'Google News' ? 0 : 1;
+            if (bDirect !== aDirect) return bDirect - aDirect;
             return new Date(b.Date || 0) - new Date(a.Date || 0);
         });
     }
+
+    // Deduplicate across ALL news categories globally (keeps highest-scored, direct-portal version once)
+    const allScoredNews = [];
+    for (const cat of CATEGORIES) {
+        if (cat === '전체' || cat === '유튜브' || cat === '커뮤니티') continue;
+        (results[cat] || []).forEach(p => allScoredNews.push({ ...p, Category: cat }));
+    }
+    allScoredNews.sort((a, b) => {
+        if ((b.Score || 0) !== (a.Score || 0)) return (b.Score || 0) - (a.Score || 0);
+        const aDirect = a.Portal === 'Google News' ? 0 : 1;
+        const bDirect = b.Portal === 'Google News' ? 0 : 1;
+        if (bDirect !== aDirect) return bDirect - aDirect;
+        return new Date(b.Date || 0) - new Date(a.Date || 0);
+    });
+
+    const dedupedNewsByCat = {};
+    CATEGORIES.forEach(c => {
+        if (c !== '전체' && c !== '유튜브' && c !== '커뮤니티') dedupedNewsByCat[c] = [];
+    });
+    const seenNewsMeta = [];
+    let removedNewsDupes = 0;
+    for (const p of allScoredNews) {
+        const meta = buildDedupeMeta(p);
+        if (seenNewsMeta.some(s => isDuplicatePost(meta, s))) {
+            removedNewsDupes++;
+            continue;
+        }
+        seenNewsMeta.push(meta);
+        dedupedNewsByCat[p.Category].push(p);
+    }
+    for (const cat of Object.keys(dedupedNewsByCat)) {
+        results[cat] = dedupedNewsByCat[cat];
+    }
+    console.log(`Deduplicated news articles: removed ${removedNewsDupes} duplicates.`);
+
+    // Deduplicate community & YouTube posts as well
+    results['커뮤니티'] = dedupePosts(results['커뮤니티'] || []);
 
     // Build compact minified payload (omit duplicated '전체' tab and internal-only fields;
     // the frontend constructs '전체' in memory with identical interleaving to cut bandwidth ~75%)
@@ -1599,10 +1713,11 @@ async function scrape() {
         if (cat === '전체') continue;
         let list = results[cat] || [];
         if (cat === '유튜브') {
-            list = youtubeList
-                .slice()
-                .sort((a, b) => ((b.Score || 0) - (a.Score || 0)) || (new Date(b.Date || 0) - new Date(a.Date || 0)))
-                .slice(0, MAX_YOUTUBE);
+            list = dedupePosts(
+                youtubeList
+                    .slice()
+                    .sort((a, b) => ((b.Score || 0) - (a.Score || 0)) || (new Date(b.Date || 0) - new Date(a.Date || 0)))
+            ).slice(0, MAX_YOUTUBE);
         } else if (cat !== '커뮤니티') {
             list = list.slice(0, MAX_PER_NEWS_CAT);
         }

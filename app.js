@@ -110,6 +110,32 @@ document.addEventListener('DOMContentLoaded', () => {
         return full;
     }
 
+    function normalizeTitleKey(title) {
+        return String(title || '')
+            .replace(/\s*-\s*[가-힣a-zA-Z0-9\s·&]{2,20}$/, '')
+            .replace(/\[[^\]]*\]|\([^)]*\)|【[^】]*】|「[^」]*」/g, ' ')
+            .replace(/[^가-힣a-zA-Z0-9]/g, '')
+            .toLowerCase();
+    }
+
+    function dedupeFeedList(list) {
+        const kept = [];
+        const seenLinks = new Set();
+        const seenNorms = [];
+        for (const p of list) {
+            const linkKey = String(p.Link || '').split('#')[0].replace(/\/$/, '');
+            const norm = normalizeTitleKey(p.Title);
+            if (linkKey && seenLinks.has(linkKey)) continue;
+            if (norm && seenNorms.some(sn => sn === norm || (norm.length >= 12 && sn.length >= 12 && (sn.includes(norm) || norm.includes(sn))))) {
+                continue;
+            }
+            if (linkKey) seenLinks.add(linkKey);
+            if (norm) seenNorms.push(norm);
+            kept.push(p);
+        }
+        return kept;
+    }
+
     function hydrateData(raw) {
         if (!raw || typeof raw !== 'object') return {};
         const hydrated = {};
@@ -124,20 +150,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 Category: p.Category || cat,
                 Title: (cat === '유튜브' || p.Portal === 'YouTube') ? cleanYoutubeTitle(p.Title) : p.Title
             })) : [];
-            hydrated[cat] = list;
+            const cleanList = dedupeFeedList(list);
+            hydrated[cat] = cleanList;
             if (cat === '유튜브') {
-                youtubeList = list.slice();
+                youtubeList = cleanList.slice();
             } else if (cat === '커뮤니티') {
-                communityList = list.slice();
+                communityList = cleanList.slice();
             } else {
-                newsList.push(...list);
+                newsList.push(...cleanList);
             }
         });
 
         if (Array.isArray(raw['전체']) && raw['전체'].length > 0) {
-            hydrated['전체'] = raw['전체'];
+            hydrated['전체'] = dedupeFeedList(raw['전체']);
         } else {
             newsList.sort((a, b) => ((b.Score || 0) - (a.Score || 0)) || (new Date(b.Date || 0) - new Date(a.Date || 0)));
+            const uniqueNews = dedupeFeedList(newsList);
             youtubeList.sort((a, b) => ((b.Score || 0) - (a.Score || 0)) || (new Date(b.Date || 0) - new Date(a.Date || 0)));
 
             const mixedAll = [];
@@ -145,15 +173,15 @@ document.addEventListener('DOMContentLoaded', () => {
             let commIdx = 0;
             let ytIdx = 0;
 
-            while (newsIdx < newsList.length || commIdx < communityList.length || ytIdx < youtubeList.length) {
-                for (let i = 0; i < 3 && newsIdx < newsList.length; i++) {
-                    mixedAll.push(newsList[newsIdx++]);
+            while (newsIdx < uniqueNews.length || commIdx < communityList.length || ytIdx < youtubeList.length) {
+                for (let i = 0; i < 3 && newsIdx < uniqueNews.length; i++) {
+                    mixedAll.push(uniqueNews[newsIdx++]);
                 }
                 if (commIdx < communityList.length) {
                     mixedAll.push(communityList[commIdx++]);
                 }
-                for (let i = 0; i < 2 && newsIdx < newsList.length; i++) {
-                    mixedAll.push(newsList[newsIdx++]);
+                for (let i = 0; i < 2 && newsIdx < uniqueNews.length; i++) {
+                    mixedAll.push(uniqueNews[newsIdx++]);
                 }
                 if (commIdx < communityList.length) {
                     mixedAll.push(communityList[commIdx++]);
@@ -162,7 +190,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     mixedAll.push(youtubeList[ytIdx++]);
                 }
             }
-            hydrated['전체'] = mixedAll;
+            hydrated['전체'] = dedupeFeedList(mixedAll);
         }
 
         return hydrated;
@@ -170,7 +198,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Restore instant cached snapshot if available in current browser session
     try {
-        const cachedRaw = sessionStorage.getItem('dailyissue_data_cache_v1');
+        const cachedRaw = sessionStorage.getItem('dailyissue_data_cache_v2');
         if (cachedRaw) {
             data = hydrateData(JSON.parse(cachedRaw));
             isLoaded = Object.keys(data).length > 0;
@@ -330,14 +358,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const response = await fetch('data.json?v=' + cacheBucket);
             if (response.ok) {
                 const text = await response.text();
-                const prevText = sessionStorage.getItem('dailyissue_data_cache_v1');
+                const prevText = sessionStorage.getItem('dailyissue_data_cache_v2');
                 if (!isLoaded || text !== prevText) {
                     const fetchedData = JSON.parse(text);
                     if (Object.keys(fetchedData).length > 0) {
                         data = hydrateData(fetchedData);
                         isLoaded = true;
                         try {
-                            sessionStorage.setItem('dailyissue_data_cache_v1', text);
+                            sessionStorage.setItem('dailyissue_data_cache_v2', text);
                         } catch (e) {}
                         renderSubTabs();
                         renderPosts();
